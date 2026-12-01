@@ -1,0 +1,14 @@
+/* AOAP Operations – Microsoft 365 settings.
+   Keep this file in the same web folder as the AOAP Operations page.
+   New versions of the page read these values, so updating the page never requires re-entering them. */
+window.AOAP_SETTINGS = {
+  tenantId: 'f834e4d4-ccd2-4a8e-aeb6-072e8e799031',      // Directory (tenant) ID – same value currently entered in the live page
+  clientId: 'a7044909-477d-4a42-8830-8d978df7a095',      // Application (client) ID – same value currently entered in the live page
+  siteUrl:  'https://aoapark.sharepoint.com/sites/Operations',      // SharePoint site URL – same value currently entered in the live page
+  listName: 'AOAP Operations Data',
+  owners:   ['laurenr@aoapark.com', 'laurenr@aoapark.onmicrosoft.com'],  // always Admin; add more addresses if needed
+  // Monthly reports to the Google "Fleet" shared drive. The key must match SECRET in the Google Apps Script.
+  // The link can be left blank here: an admin pastes it in the tool (Maintenance tab › Monthly reports › Set up).
+  reportsKey: 'PASTE_KEY_HERE',
+  reportsUrl: ''
+};

@@ -1,0 +1,1800 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><title>AOAP F&amp;B Inventory</title>
+<script>/* ============================================================================
+   MICROSOFT 365 SETTINGS  (IT fills these in once; see AOAP_FB_Inventory_IT_Setup)
+   Use the same three values as AOAP_Operations.html. Left blank, the page saves
+   on this computer only.
+   ============================================================================ */
+var AOAP_M365 = {
+  tenantId: 'f834e4d4-ccd2-4a8e-aeb6-072e8e799031',      // Directory (tenant) ID, e.g. 00000000-0000-0000-0000-000000000000
+  clientId: 'a7044909-477d-4a42-8830-8d978df7a095',      // Application (client) ID of the "AOAP Operations" app registration
+  siteUrl:  'https://aoapark.sharepoint.com/sites/Operations',      // SharePoint site that holds the data, e.g. https://aoapark.sharepoint.com/sites/Operations
+  listName: 'AOAP Operations Data'
+};
+/* ========================================================================== */
+</script>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: same shell as the AOAP fleet + go-kart tools — sticky white nav, black hero band, white panels on grey; storage map rooms on a 24x14 grid */
+:root{--bg:#F5F5F7;--surface:#fff;--ink:#1A1A1A;--muted:#6B6B70;--line:#E7E7EB;--soft:#F0F0F3;--orange:#FF6D12;--orange-hover:#EC5F07;--orange-soft:#FFEBDD;--orange-ink:#B84A06;--amber:#F5A039;--hero:#101010;--hero-ink:#fff;--hero-sub:#A9A9AE;--hero-line:#3A3A3E;--red-bg:#FDE7E4;--red:#A1271B;--amb-bg:#FEF1DC;--amb:#93580A;--grn-bg:#E5F4EA;--grn:#1E6B3A;--blu-bg:#E6EEFB;--blu:#24508F;--grid:#E4E4EA;--room:#FAFAFB;--shelf:#fff;--shadow:0 16px 40px #0000001f;--focus:#ff6d1233;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace;--sans:Inter,system-ui,'Segoe UI',Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E0E10;--surface:#18181B;--ink:#F2F2F4;--muted:#9C9CA4;--line:#2A2A30;--soft:#222227;--orange-soft:#3A2414;--orange-ink:#FFA066;--hero:#000;--hero-line:#333338;--red-bg:#3B1A16;--red:#FF9C8F;--amb-bg:#3A2A12;--amb:#F5C27A;--grn-bg:#15301F;--grn:#7FD39C;--blu-bg:#172338;--blu:#9CBCF0;--grid:#26262C;--room:#141417;--shelf:#222227;--shadow:0 16px 40px #00000080;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E0E10;--surface:#18181B;--ink:#F2F2F4;--muted:#9C9CA4;--line:#2A2A30;--soft:#222227;--orange-soft:#3A2414;--orange-ink:#FFA066;--hero:#000;--hero-line:#333338;--red-bg:#3B1A16;--red:#FF9C8F;--amb-bg:#3A2A12;--amb:#F5C27A;--grn-bg:#15301F;--grn:#7FD39C;--blu-bg:#172338;--blu:#9CBCF0;--grid:#26262C;--room:#141417;--shelf:#222227;--shadow:0 16px 40px #00000080;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:14px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--surface)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1440px;margin:auto;padding-left:max(32px,env(safe-area-inset-left,0px));padding-right:max(32px,env(safe-area-inset-right,0px))}
+.bar{display:flex;align-items:center;gap:28px;min-height:66px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.02em;font-size:15px;white-space:nowrap}.brand svg{height:26px;width:auto;color:var(--ink)}.brand span{color:var(--muted);font-weight:600}
+nav{display:flex;gap:4px;margin-left:auto}nav button{white-space:nowrap;border:0;background:none;padding:22px 14px 20px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;border-radius:0}nav button:hover{color:var(--ink)}nav button.active{color:var(--ink);border-bottom-color:var(--orange)}
+.hero{background:var(--hero);color:var(--hero-ink)}.hero-in{padding-block:34px 30px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:10px}
+h1{font-size:clamp(28px,4vw,46px);font-weight:900;letter-spacing:-.03em;text-transform:uppercase;margin:0;line-height:.95;text-wrap:balance}
+.hero .sub{color:var(--hero-sub);margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+main{padding-block:28px 80px}
+h2{font-size:18px;font-weight:800;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.sub{font-size:13px;color:var(--muted)}
+.panel{background:var(--surface);border-radius:18px;padding:24px 26px;margin-bottom:20px;min-width:0}
+.panel-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:20px}.layout .panel{margin:0}
+button{font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:10px 18px;background:var(--surface);color:var(--ink);transition:background .15s,border-color .15s}
+button:hover{border-color:var(--muted)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+button.primary{background:var(--orange);border-color:var(--orange);color:#fff}button.primary:hover{background:var(--orange-hover)}
+button.dark{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+button.ghost{border-color:transparent;background:none;color:var(--muted);padding:8px 10px}button.ghost:hover{color:var(--ink)}
+button.danger{color:var(--red)}button.small{padding:6px 12px;font-size:12px}
+.hero button{background:transparent;color:var(--hero-ink);border-color:var(--hero-line)}.hero button:hover{border-color:var(--hero-ink)}.hero button.primary{background:var(--orange);border-color:var(--orange)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-radius:18px;margin-bottom:20px}
+.stat{padding:22px 26px;border-left:1px solid var(--line);text-align:left;border-radius:0;border-top:0;border-right:0;border-bottom:0;background:none;font-weight:500}.stat:first-child{border-left:0}
+.stat .k{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stat strong{display:block;font-size:32px;font-weight:900;letter-spacing:-.03em;margin:8px 0 4px;font-variant-numeric:tabular-nums}.stat.accent strong{color:var(--orange)}.stat small{color:var(--muted);font-size:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.right{margin-left:auto}
+.fields{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 14px}
+label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
+input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;background:var(--soft);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--orange);background:var(--surface);box-shadow:0 0 0 3px var(--focus)}
+textarea{min-height:76px;resize:vertical;line-height:1.45}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.chip.red{background:var(--red-bg);color:var(--red)}.chip.amber{background:var(--amb-bg);color:var(--amb)}.chip.green{background:var(--grn-bg);color:var(--grn)}.chip.blue{background:var(--blu-bg);color:var(--blu)}.chip.orange{background:var(--orange-soft);color:var(--orange-ink)}
+.chip.sync-signin{background:var(--orange);color:#fff;cursor:pointer}
+.chip.sync-ok{background:#ffffff14;color:#9BE3B4}.chip.sync-warn{background:#ffffff14;color:var(--amber)}.chip.sync-err{background:#ffffff14;color:#FF9C8F}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.note{font-size:13px;color:var(--muted);line-height:1.55;margin:0 0 16px;max-width:70ch}.note b{color:var(--ink)}
+.empty{color:var(--muted);text-align:center;padding:28px 12px;line-height:1.5}
+.tab{display:none}.tab.show{display:block}
+.list{list-style:none;margin:0;padding:0}.list li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}.list li:last-child{border-bottom:0}
+.list li .t{min-width:0}.list li .t b{display:block;font-weight:600;overflow-wrap:anywhere}.list li .t small{color:var(--muted);font-size:12px}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono);font-size:12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{padding:9px 14px;font-size:13px}.seg button.on{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.seg button .n{font-family:var(--mono);font-size:11px;opacity:.7;margin-left:4px}
+/* Items */
+.items{display:flex;flex-direction:column}
+.grp{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:18px 0 8px;border-bottom:1px solid var(--line)}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.it.out .nm{color:var(--muted)}
+.it .main{min-width:0;cursor:pointer;background:none;border:0;padding:0;text-align:left;border-radius:6px;font-weight:500}
+.it .nm{font-weight:600;overflow-wrap:anywhere;display:block}
+.it .meta{font-size:12px;color:var(--muted);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.it .par{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.it .par b{color:var(--ink);font-size:13px}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:40px;height:40px;padding:0;border-radius:12px;font-size:20px;line-height:1;background:var(--soft);border-color:transparent}
+.step button:hover{border-color:var(--line)}.step button.plus{background:var(--orange-soft);color:var(--orange-ink)}
+.step input{width:64px;text-align:center;font-weight:800;font-size:16px;padding:9px 4px;font-variant-numeric:tabular-nums}
+.it.onshelf{grid-template-columns:minmax(0,1fr) auto auto auto}
+.rm{width:36px;height:36px;padding:0;border-radius:10px;font-size:20px;line-height:1;color:var(--muted);background:none;border-color:transparent}.rm:hover{color:var(--red);background:var(--red-bg);border-color:transparent}
+.editor{grid-column:1/-1;background:var(--soft);border-radius:14px;padding:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.editor input,.editor select{background:var(--surface)}
+.editor .full{grid-column:1/-1}
+/* Map */
+.maplayout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:20px;align-items:start}.maplayout>.panel{margin:0}
+.roomwrap{overflow-x:auto;margin-top:16px;border-radius:14px}
+.room{position:relative;min-width:600px;aspect-ratio:24/14;background-color:var(--room);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:calc(100%/24) calc(100%/14);border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+.door{position:absolute;bottom:-2px;left:44%;width:12%;height:4px;background:var(--room)}
+.doorlbl{position:absolute;bottom:6px;left:44%;width:12%;text-align:center;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.shelf{position:absolute;padding:6px 8px;border-radius:8px;background:var(--shelf);border:1.5px solid var(--line);box-shadow:0 1px 0 var(--line);cursor:pointer;overflow:hidden;text-align:left;display:flex;flex-direction:column;gap:2px;font-weight:500;font-size:11px;line-height:1.2;color:var(--ink);user-select:none;-webkit-user-select:none}
+.shelf:hover{border-color:var(--muted)}
+.shelf b{font-size:11.5px;font-weight:700;overflow-wrap:anywhere}
+.shelf .c{color:var(--muted);font-size:10.5px}
+.shelf.sel{border-color:var(--orange);box-shadow:0 0 0 3px var(--focus)}
+.shelf.warn{border-left:4px solid var(--amber)}.shelf.alert{border-left:4px solid var(--red)}
+.shelf .badge{position:absolute;top:5px;right:5px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:var(--surface);font-size:10.5px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.editing .shelf{cursor:grab;touch-action:none;border-style:dashed}.editing .shelf:active{cursor:grabbing}
+.grip{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,var(--orange) 50%);border-bottom-right-radius:6px;display:none}
+.editing .grip{display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.rule{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.5;color:var(--muted);margin:0 0 14px}.rule b{color:var(--ink)}
+.results{display:flex;flex-direction:column;max-height:340px;overflow-y:auto;margin-top:8px}
+.res{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.res .t{min-width:0}.res b{display:block;font-weight:600;font-size:13px;overflow-wrap:anywhere}.res small{color:var(--muted);font-size:12px}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--red-bg);color:var(--red);padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600}
+/* Tables */
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-family:var(--mono);font-weight:500;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;padding:0 10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}td small{display:block;color:var(--muted);margin-top:2px;font-size:12px}
+tfoot td{font-weight:800;border-bottom:0}
+.classgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.classcard{background:var(--soft);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}.classcard input,.classcard textarea{background:var(--surface)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:12px 18px;border-radius:999px;font-weight:600;z-index:100;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
+.modal{position:fixed;inset:0;z-index:90;background:#00000080;display:grid;place-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal .box{background:var(--surface);border-radius:18px;padding:24px;width:min(580px,100%);max-height:100%;overflow:auto;box-shadow:var(--shadow)}
+fieldset.days{border:0;padding:0;margin:0;min-width:0}fieldset.days legend{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;padding:0}
+.daypill{flex-direction:row;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--soft);color:var(--ink);cursor:pointer;font-size:13px}.daypill input{width:auto;margin:0;accent-color:var(--orange)}.daypill:has(input:checked){background:var(--orange-soft);color:var(--orange-ink)}
+.addline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--muted)}
+.copybox{width:100%;min-height:160px;font-family:var(--mono);font-size:12px;margin-top:12px}
+/* Menu */
+.menulayout{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.7fr);gap:20px;align-items:start;margin-bottom:20px}.menulayout>.panel{margin:0}
+.dishes{display:flex;flex-direction:column;gap:8px}
+.dish{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border-radius:12px;padding:12px 14px;background:var(--soft);border:1px solid transparent;font-weight:500}
+.dish .t{min-width:0}.dish b{display:block;font-weight:700;overflow-wrap:anywhere}.dish small{color:var(--muted);font-size:12px}
+.dish.sel{background:var(--ink);color:var(--surface)}.dish.sel small{color:var(--surface);opacity:.7}
+.dishfields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+.ing{display:grid;grid-template-columns:minmax(0,1fr) 90px 120px 120px auto;gap:10px;align-items:end;padding:12px 0;border-bottom:1px solid var(--line)}
+.ing .t{min-width:0;align-self:center}.ing .t b{display:block;font-weight:600;font-size:13px;overflow-wrap:anywhere}.ing .t small{color:var(--muted);font-size:12px}
+.ing input,.ing select{padding:8px 10px;font-size:13px}
+.ingnote{grid-column:1/-1;font-size:12px;color:var(--muted)}.ingnote.bad{color:var(--red)}
+.check{flex-direction:row;align-items:center;gap:8px;font-weight:600;color:var(--ink);padding-bottom:10px}.check input{width:auto}
+@media(max-width:1100px){.maplayout{grid-template-columns:1fr}.menulayout{grid-template-columns:1fr}}
+@media(max-width:620px){.dishfields{grid-template-columns:1fr 1fr}.dishfields label:first-child{grid-column:1/-1}.ing{grid-template-columns:1fr 1fr auto}.ing .t{grid-column:1/-1}.ing label:nth-of-type(3){grid-column:1/3}}
+@media(max-width:1000px){nav{margin-left:0;width:100%;overflow-x:auto}nav button{padding:14px 12px}.stats{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}.layout,.classgrid{grid-template-columns:1fr}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.editor{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}.bar{gap:6px}.panel{padding:18px 16px}.stat{padding:16px}.stat strong{font-size:26px}.fields{grid-template-columns:1fr}.it{grid-template-columns:minmax(0,1fr) auto}.it.onshelf{grid-template-columns:minmax(0,1fr) auto auto;gap:8px}.it .par{display:none}.step button{width:44px;height:44px}.step input{width:56px}.editor{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header><div class="wrap bar"><div class="brand"><svg viewBox="0 0 1000 500" aria-label="AOAP"><path d="M706.85,435.78h243.54l-207.02-370.8-25.76,46.01c-.58,1.03-58.12,103.81-76.03,135.95l-2.58,4.63c-39.25,70.52-66.96,113.75-138.99,113.95-72.04-.2-99.75-43.44-139-113.95l-2.58-4.63c-17.91-32.14-75.46-134.92-76.03-135.95l-25.76-46.01L49.61,435.78h243.54l-33.2-58.96h-109.89l106.64-191c17.89,31.97,40.23,71.92,50.22,89.84l2.56,4.6c18.82,33.82,38.29,68.8,66.47,95.92,33.67,32.4,74.22,48.21,123.97,48.33h.14c49.75-.12,90.31-15.93,123.97-48.33,28.18-27.12,47.650-62.09,66.47-95.92l2.56-4.6c9.99-17.92,32.34-57.87,50.22-89.84l106.64,191h-109.89l-33.2,58.96Z" fill="currentColor"/><path d="M381.03,217.74c9.34-28.56,24.9-52.36,44.98-68.84,20.8-17.07,45.48-25.72,73.34-25.72s52.54,8.65,73.34,25.72c20.08,16.48,35.64,40.28,44.98,68.84,3.14,9.6,5.53,19.57,7.16,29.82l39.03-73.27c-13.16-30.15-30.28-51.69-53.78-70.97-31.18-25.58-69.47-39.1-110.74-39.1s-79.56,13.52-110.74,39.1c-23.5,19.28-40.62,40.82-53.78,70.97l39.03,73.27c1.64-10.25,4.02-20.22,7.16-29.82Z" fill="#FF6D12"/></svg>AOAP <span>Food &amp; Beverage</span></div>
+<nav id="nav"><button data-tab="overview" class="active">Overview</button><button data-tab="map">Storage map</button><button data-tab="inventory">Inventory</button><button data-tab="menu">Menu</button><button data-tab="order">Order list</button><button data-tab="settings">Rules &amp; export</button></nav></div></header>
+<section class="hero"><div class="wrap hero-in"><div><div class="eyebrow">America’s Outdoor Adventure Park · Performance Foodservice + Ben E. Keith</div><h1 id="pageTitle">F&amp;B overview</h1><div class="sub"><span id="syncChip" class="chip sync-warn"><span class="dot"></span>Connecting…</span><span id="syncNote">Counts appear once the shared list loads.</span></div></div><div class="row"><button data-tab="order">Order list</button><button class="primary" data-tab="map">Count a shelf</button></div></div></section>
+
+<main class="wrap">
+<section id="overview" class="tab show"></section>
+<section id="map" class="tab">
+  <div class="maplayout">
+    <div class="panel">
+      <div class="panel-head"><div class="seg" id="zoneTabs"></div><div class="right row"><button id="addShelfBtn" class="small" data-act="add-shelf" hidden>+ Add shelf</button><button id="editBtn" class="small" data-act="edit-layout">Edit layout</button></div></div>
+      <p class="note" id="mapNote"></p>
+      <div class="roomwrap"><div class="room" id="room"></div></div>
+      <div class="legend"><span><i style="background:var(--red)"></i>Has items to order</span><span><i style="background:var(--amber)"></i>Count due</span><span><i style="background:var(--line)"></i>On track</span></div>
+    </div>
+    <div class="panel" id="shelfPanel"></div>
+  </div>
+</section>
+<section id="inventory" class="tab">
+  <div class="panel">
+    <div class="panel-head"><h2>All items</h2><span class="chip" id="invCount"></span><div class="right row"><button class="small" data-act="resort">Re-sort list</button><button class="small primary" data-act="add-item">+ Add item</button></div></div>
+    <div class="fields">
+      <label for="fSearch">Search<input id="fSearch" data-act="filter" placeholder="Name, brand or item #"></label>
+      <label for="fVendor">Vendor<select id="fVendor" data-act="filter"><option value="">All vendors</option></select></label>
+      <label for="fClass">Storage area<select id="fClass" data-act="filter"></select></label>
+      <label for="fShelf">Shelf<select id="fShelf" data-act="filter"></select></label>
+      <label for="fShow">Show<select id="fShow" data-act="filter"><option value="">Everything</option><option value="instock">In stock</option><option value="out">Not in stock</option><option value="order">Need to order</option><option value="low">Below par</option><option value="due">Count due</option><option value="nopar">No par set</option><option value="menu">Used on the menu</option></select></label>
+    </div>
+    <p class="note" style="margin:14px 0 0">In-stock items sort to the top and everything not in stock sits at the bottom. Tap an item name to set its shelf, par level and reorder point. The list re-sorts when you change a filter or tap <b>Re-sort list</b>, so rows don’t jump while you count.</p>
+    <div class="items" id="invList"></div>
+  </div>
+</section>
+<section id="menu" class="tab"></section>
+<section id="order" class="tab"></section>
+<section id="settings" class="tab"></section>
+</main>
+<div id="toast" class="toast" hidden></div>
+<div id="modal" class="modal" hidden></div>
+
+<script>
+/* ---------- Vendor catalogs (from order guides: Performance Foodservice 08/20/2026, Ben E. Keith 08/23/2026) ---------- */
+/* Performance: id|brand|description|pack|price[|category]. "#xx" sets the category for the lines below. */
+const PFS_DATA=`
+#pr
+HB856|PFP|Lemon Fancy 200 Count Fresh|1/40 Lb|57.39
+13506|PFP|Lime Fresh|1/12 Cnt|8.87
+16146|PFP|Lime 48 Count Fresh|1/48 Cnt|17.80
+16168|GRP|Orange Navel/Valencia 88 Size Fresh|1/12 Cnt|13.57
+77732|Packer|Blueberry Pint Fresh|1/12 Cnt|33.53
+L9504|Packer|Grape Red Lunch Bunch 150Cnt Fresh|21/Lb|57.66
+13762|PFP|Grape Red Seedless Fresh|1/5 Lb|18.04
+P9162|Packer|Strawberry Fresh|8/1 Lb|32.66
+HB432|PFP|Cantaloupe Fresh|1/12 Cnt|29.15
+HB870|PFP|Apple Red Delicious Fancy Fresh|1/138Cnt|48.74
+76902|Packer|Apple Gala Extra Fancy Fresh|1/125Cnt|61.73
+21834|PFP|Avocado Hass #2 Breaker Preconditioned Fresh|48/1 Cnt|56.50
+13750|Packer|Banana Green Fresh|1/10 Lb|11.77
+HB884|PFP|Thyme Fresh|1/1 Lb|17.21
+CK134|PFP|Basil Fresh|1/1 Lb|14.26
+CK128|PFP|Chives Fresh (Special Order)|1/1 Lb|17.92
+CK428|PFP|Lettuce Romaine Liner Fresh Hi-Low|24/1 Cnt|35.59
+JJ750|PFP|Salad Blend Heritage Fresh|3/1 Lb|20.26
+LN370|Taylor Farms|Lettuce Romaine Chopped|6/2 Lb|32.73
+RV946|True Leaf|Spring Mix Tuscan Blend Green Red Oakland Green Red Gem Tango|4/3 Lb|35.76
+HHV36|Packer|Spring Mix Organic|1/3 Lb|23.10
+20478|PFP|Mushroom Portabella 4"+ Cap Fresh|1/5 Lb|21.42
+16058|PFP|Cucumber Select Medium Large Fresh|1/24 Cnt|20.77
+13726|PFP|Squash Yellow Fancy Straight/Crook Neck Fresh|1/5 Lb|10.43
+13736|GRP|Squash Zucchini Fancy/Med Fresh|1/5 Lb|12.93
+D7344|Capital City|Squash Zucchini Medium Straight Fresh|1/24 Lb|28.22
+78442|Packer|Squash Yellow Straight Fresh|1/20 Lb|23.70
+13570|PFP|Onion Red Jumbo Us #1 Fresh|1/5 Lb|12.18
+G5024|Packer|Onion Red Jumbo Bag Fresh|25/Lb|25.89
+14434|GRP|Onion Yellow Jumbo Us #1 Fresh|1/10 Lb|14.57
+10190|PFP|Onion Yellow Jumbo 25# Box Fresh|1/25 Lb|19.69
+NH207|PFP|Onion Green Washed And Trimmed Fresh|1/2 Lb|9.58
+13706|PFP|Pepper Bell Red Medium #1 Fresh|1/5 Lb|17.77
+13712|PFP|Pepper Bell Red Fresh|1/11 Lb|30.53
+13688|PFP|Pepper Bell Green Medium #1 Fresh|1/5 Lb|13.18
+JJ766|PFP|Potato Red Small Size B Carton Fresh|1/50 Lb|28.19
+FA240|PFP|Potato Idaho Russet 50 Count Fresh|1/50 Lb|27.99
+CK450|PFP|Potato Idaho Russet 40 Count Fresh Fixed|1/50 Lb|31.24
+BT576|Packer|Potato Fingerling Purple Fresh (Special Order)|1/50 Lb|86.79
+L9682|Packer|Potato Sweet 10 Ounce Average Us #1 Grade Carton|40/Lb|36.24
+HB874|PFP|Carrot Jumbo Bag Fresh|1/25 Lb|31.30
+CF480|PFP|Carrot Baby Peeled Fresh|4/5 Lb|33.78
+GC953|PFP|Garlic Whole Peeled Fresh|1/5 Lb|28.97
+78463|Packer|Shallot Whole Peeled Fresh|1/5 Lb|22.01
+25718|PFP|Tomato Cherry Bulk Fresh|1/5 Lb|20.01
+25828|PFP|Tomato Round Red 5X5 Extra Large Stage 5 Light Red Fresh|1/10 Lb|20.19
+75608|Packer|Broccolini Fresh (Special Order)|1/18 Cnt|66.65
+NH244|Packer/Peak Fresh Produce|Asparagus Large Fresh|11/1 Lb|58.00
+13206|PFP|Celery Stalk 6 Count 36 Size Fresh|1/6 Cnt|15.58
+CF489|PFP|Cilantro Cello Fresh|1/1 Lb|3.75
+L9086|Packer|Parsley Curly Bunched Fresh|1/12 Cnt|13.02
+GC939|PFP|Spinach Destemmed Washed And Trimmed Fresh|1/2.5 Lb|8.92
+NV050|WC|Salad Potato Homestyle Refrigerated|2/5 Lb|24.91
+V6576|Reser's Fine Foods|Salad Chicken Shredded Refrigerated|2/5 Lb|47.68
+AVP30|Mrs Gerrys|Chicken Salad Homestyle|2/5 Lb|11.44
+LA532|Fresh Origins|Microgreens Cilantro Refrigerated|4/4 Oz|141.42
+#mt
+F6522|Sterling Silver|Ribeye 17Up Bone In Lip-On Export 2X2 109D Refrigerated|3/17 Up|11.55
+W0670|Sterling Silver|Chuck Flat Boneless 1.75-2Lb Refrigerated|10/2 Cnt|9.44
+P0100|Iowa Beef Processors|Beef Flank Steak Boneless Choice 193 Fresh To Frozen|36/2 Lb|8.20
+48928|Prairie Creek|Beef Ground Patty 4-1 78/22 Natural Seasoned Scored Cheyenne Frozen|1/15 Lb|68.95
+HM424|Chop House|Beef Sirloin Steak Top Butt 8 Ounce Boneless Marinated Frozen|20/8 Oz|9.32
+FF454|Braveheart|Beef Angus Top Butt Steak Center Cut Choice Baseball Cut Refrigerated|20/8 Oz|17.97
+VR540|Roma|Salami Genoa Stick Premier Formula Fresh To Frozen|2/5.5 Lb|5.16
+C3816|Hormel Cafe H|Pork Carnita Meat Fully Cooked Frozen|6/5 Lb|4.27
+13266|Prairie Creek|Bacon Sliced Slab 14-17 Bronze Double Smoked Frozen|1/15 Lb|61.11
+CP778|Silver Source|Bacon 18-22 Layout Sliced Frozen|1/15 Lb|60.29
+NH844|WC|Pork Loin Boneless Center Cut Strap Off Refrigerated|6/8.5 Lb|1.95
+NH854|Allegiance|Pork Belly Skinless Cryovac Refrigerated|3/11 Lb|3.05
+AKF76|Allegiance|Pork Belly Skin On Cryo Refrigerated|3/13 Lb|2.95
+NH828|WC|Pork Butt Boneless 1/4" Cryovac Refrigerated|8/8.5 Lb|1.83
+C5222|Hormel|Sausage Breakfast Pork Crumble Mild For Gravy Precooked Frozen|2/5 Lb|41.59
+PC032|WC|Sausage Patty Fully Cooked Wide 3.5" Sliced Frozen|80/2 Oz|33.41
+CR014|Johnsonville|Sausage Andouille 6" 4-1 Smoked Natural Casing Cooked Frozen|2/5 Lb|52.98
+L3848|Masterpieces|Sausage Andouille Fully Cooked Bias Cut Frozen|2/5 Lb|56.86
+40138|CM|Ham Water Added Pit Round Hardwood Smoked Boneless Refrigerated|2/12 Up|2.99
+EF008|Ranahan Ranch|Pork Chop Frenched Brown Sugar 17% Marinated Frozen|20/8-10|6.74
+DR820|Roma|Pepperoni Sliced 14 Count 44 Millimeter Refrigerated|1/10 Lb|42.82
+FC312|Ultimo|Sausage Topping Italian Fully Cooked Frozen Crumble|2/5 Lb|41.50
+HC506|Roma|Salami Genoa Stick Premier Formula Refrigerated|2/5.5 Lb|4.99
+HD560|Roma|Sausage Italian Spicy Ground Hand Pinch With Garlic Frozen|2/5 Lb|49.70
+FA148|Piancone|Prosciutto Di Parma Refrigerated|1/14 Lb|11.41
+42354|Hormel|Ham Water Added Capicola Hot Refrigerated|3/3.2 Lb|5.22
+ARA46|Volpi Meats|Salame Sopressata Refrigerated|3/2.5 Lb|8.32
+JP012|WC|Chicken Breast Butterfly 8 Ounce Boneless Skinless Refrigerated|2/10 Lb|77.65
+LL228|WC|Chicken Thigh Random No Bone Or Skin Fresh To Frozen|4/10 Lb|70.76
+DP320|WC|Chicken Breast Chunk Boneless Wing Breaded 100-175 Count Frozen|2/5 Lb|36.35
+HC232|WC|Chicken Tender 50-70 Count Breaded Southern Style Frozen|2/5 Lb|38.98
+BH544|Catelli Brothers|Lamb Rack 16-18 Ounce Frenched New Zealand Frozen|18/16-18|17.35
+#sf
+17486|Hidden Bay|Salmon Atlantic Fillet 6 Ounce Center Cut Norwegian Frozen|1/10 Lb|112.99
+17490|Hidden Bay|Salmon Atlantic Portion 8 Ounce Boneless Skinless Norwegian Frozen|1/10 Lb|112.74
+GL160|Bay Winds|Trout Rainbow Fillet 7-9 Ounce Boneless Skin On Frozen|1/10 Lb|77.08
+GT254|World Dock|Swai Fillet 7-9 Ounce Individually Quick Frozen|1/15 Lb|31.06
+TK184|Empire's Treasure|Tuna Bluefin Saku Block 8 Frozen Aaa Grade Sushi|1/10 Lb|136.65
+DV316|Empire's Treasure|Tuna Steak Sashimi 8 Ounce Yellowfin Frozen|1/10 Lb|58.61
+CA590|Hidden Bay|Shrimp Black Tiger Raw Headless Shell On 8-12 Block Frozen|6/4 Lb|266.32
+DV322|Bay Winds|Shrimp White 16-20 Raw Peeled And Deveined Tail On Frozen|5/2 Lb|66.17
+DV318|Bay Winds|Shrimp White 8-12 Raw Peeled And Deveined Tail On Frozen|5/2 Lb|101.34
+DV320|Bay Winds|Shrimp White 13-15 Raw Peeled And Deveined Tail On Frozen|5/2 Lb|83.14
+DV924|Empire's Treasure|Mussels Whole Black Fully Cooked Chilean Frozen|10/1 Lb|25.74
+#dy
+30324|Mrs Gerrys|Potato Mashed Premium Bag Refrigerated|4/5 Lb|37.80
+DV538|NBD|Butter Solids Unsalted Grade Aa Refrigerated|36/1 Lb|90.41
+F0482|Dannon Light & Fit|Yogurt Variety Strawberry Raspberry Blueberry Refrigerated|48/4 Oz|25.83
+J2280|Yoplait|Yogurt Vanilla Low Fat Parfait Pro Pouch Refrigerated|6/64 Oz|40.43
+M5810|Upstate Farms|Yogurt Greek Plain No Fat Refrigerated|6/32 Oz|26.46
+DV354|NBD|Ice Cream Vanilla 10% Butter Fat Tub Frozen|1/3 Gal|24.84
+FF142|Kemps|Ice Cream Barking Pretzel Frozen|1/3 Gal|41.99
+BW076|Snickers|Ice Cream Bar Snickers 2.8Oz King Size Frozen|48/2.8Oz|76.15
+E5506|Kemps|Ice Cream Bar Twix 3 Ounce Frozen|2/24 Cnt|75.11
+TJ954|Mayfield Dairy Farms|Ice Cream Bar Strawberry Crunch Frozen|36/2.75|19.65
+NP336|Dean Country Fresh|Ice Cream Bar Fudge 2.5 Ounce Frozen|4/24 Cnt|34.77
+H3470|Dove International|Ice Cream Bar Milk Chocolate Dove Frozen|12/2.89|25.86
+FG860|Kemps|Popsicle All American Red White And Blue Frozen|9/12 Cnt|36.25
+PB720|Roma|Cheese Mozzarella Log Fresh Cryovac Refrigerated|8/1 Lb|32.42
+PB946|Roma|Cheese Mozzarella Ball Ciliegine .3 Ounce In Water Refrigerated|2/3 Lb|28.45
+NE860|Bacio|Cheese Mozzarella Low Moisture Whole Milk Shredded Refrigerated|6/5 Lb|79.81
+CF100|Piancone|Cheese Parmesan Shaved Imported Refrigerated|1/5 Lb|23.03
+NH032|Ultimo|Cheese Parmesan Fancy Shredded Domestic Refrigerated|1/5 Lb|20.86
+ADG04|Perfect Taste|Milk Almond Barista Blend|12/32 Oz|32.64
+VJ282|Oatly|Milk Oat Barista|12/32 Oz|33.60
+CF134|NBD|Cream Heavy Whipping 40% UHT Refrigerated|12/32 Oz|45.23
+CF124|NBD|Creamer Half And Half UHT Refrigerated|12/32 Oz|33.04
+FE644|NBD|Creamer Half & Half Shelf Stable .38 Ounce Cups|360/.38|19.36
+FK636|NBD|Creamer Half And Half Refrigerated|12/32 Oz|24.33
+CF164|NBD|Milk 2% Reduced Fat Refrigerated|4/1 Gal|26.25
+CF162|NBD|Milk Whole Homogenized Vitamin D Refrigerated|4/1 Gal|25.74
+NV504|Tillamook|Cheese Cheddar White Sharp Loaf Refrigerated (Special Order)|1/10 Lb|65.92
+VB848|WC|Cheese Cheddar Mild Yellow Shredded Fancy Refrigerated|4/5 Lb|55.22
+PK921|Fair Meadow|Cheese Cheddar Yellow Mild Feather Shredded Refrigerated|1/5 Lb|17.15
+70114|CM|Cheese Swiss American 160 Slice Easy Peel Refrigerated|4/5 Lb|46.85
+70037|CM|Cheese American Yellow .5 Ounce 160 Slice Refrigerated|1/5 Lb|16.73
+70036|CM|Cheese American Yellow .5 Ounce 160 Slice Refrigerated|4/5 Lb|51.65
+70115|CM|Cheese Swiss American 160 Slice Easy Peel Refrigerated|1/5 Lb|15.57
+A1176|Velveeta|Cheese Velveeta Loaf Refrigerated|6/5 Lb|117.28
+B7946|Papettis|Egg Liquid Scrambled Easy Eggs Refrigerated|15/2 Lb|54.85
+GK262|NBD|Egg Shell On White Medium Grade Aa Loose Refrigerated|1/15 Dz|7.17
+DV382|NBD|Egg Shell On White Large Grade Aa Loose Refrigerated|1/15 Dz|23.75
+DV430|NBD|Cheese Goat Plain Crumbles Refrigerated|2/2 Lb|29.56
+FD678|CM|Cheese Goat Plain Log Refrigerated|6/10.5Oz|28.81
+PN570|NBD|Cheese Goat Tub Refrigerated|2/4 Lb|26.83
+VR200|Great Lakes Cheese|Cheese Gouda Smoked Refrigerated|4/6 Lb|3.60
+73902|Boursin|Cheese Boursin Herb Garlic Refrigerated|12/5.2Oz|47.64
+G6246|Papettis|Omelet Cheese Cheddar 6X3 Fully Cooked Frozen|72/3.5Oz|64.59
+#bk
+71260|Pillsbury|Dough Biscuit Southern Style Frozen|216/2.2|66.66
+A9260|Tribeca|Baguette French 20" Par Baked Frozen|22/10.86|46.71
+TG862|Ozark Hearth|Toast Texas White Sliced 17 Cut|6/20 Oz|12.71
+CV160|Heritage Ovens|Bread Texas Toast White 15 Slice Frozen|10/24 Oz|39.86
+V5878|La Segunda Bakery|Bread Cuban 18" Thaw & Serve Frozen|1/24 Cnt|45.85
+B5136|La Brea Bakery|Bread Focaccia Plain Partial Baked 1/4 Pan Sheet Frozen|10/17 Oz|49.32
+CE980|Brickfire Bakery|Croissant Butter Closed Sliced Baked Frozen|32/3 Oz|34.72
+G9224|Pillsbury|Pastry Apple Frudel Whole Grain Individually Wrapped Frozen|72/2.29|51.52
+JM280|Guest House|Dough Danish Mini Ready To Bake Assorted Frozen|120/1.48|55.76
+60896|Dawn Food Products|Donut Beignet Frozen|240/1.25|90.25
+11454|Brickfire Bakery|Muffin Variety Individually Wrapped Frozen|24/4.25|36.81
+V7108|Brickfire Bakery|Muffin Variety Tulip Cup Frozen (Special Order)|48/4.25|75.07
+89830|Pillsbury|Dough Scone Variety Freezer To Oven|96/3.75|103.98
+FC038|Heritage Ovens|Cheesecake New York High Profile 10" 14 Slice Frozen|2/102 Oz|90.29
+FG038|Sweet Encore|Cake Banana Foster Round 10" 14 Slice Frozen|2/14 Sl|75.83
+PW424|Cheesecake Royale|Cake Tres Leches Layer Sliced 10" Frozen|2/14 Sl|88.14
+DV588|Sweet Encore|Cake Chocolate Overload 10" Round 14 Slice Frozen|2/14 Sl|75.83
+FT400|Sweet Encore|Cake Lemon Italian Cream Round 12 Slice Frozen|2/66 Oz|76.20
+NW402|Sweet Encore|Cake Peanut Butter Explosion Mile High 10" Frozen|2/14 Sl|76.64
+EA924|Sweet Encore|Cake Raspberry Lemon Drop Mini Frozen|24/5.5Oz|72.60
+FN862|Sweet Encore|Cake Chocolate Lava Individually Wrapped Frozen|24/4 Oz|56.27
+GP050|Heritage Ovens|Cookie Chocolate Chunk Thaw & Serve Frozen|48/2 Oz|29.33
+NG824|David's Cookies|Cookie Dough Gourmet Chocolate Chip 4 Ounce Frozen|80/4 Oz|69.58
+17608|Brickfire Bakery|Dough Cookie Chocolate Chip Pre-Portioned 1 Ounce Frozen|1/16 Lb|40.26
+62694|Pennant Foods|Dough Puff Pastry 5X5 Frozen|120/2 Oz|66.12
+FG622|Best Maid Cookie|Bar Crispy Unicorn Individually Wrapped Frozen|24/2.8Oz|34.01
+RA550|Zebec|Baklava 2.4 Ounce Frozen (Special Order)|3/36 Cnt|77.39
+FA306|Roma|Tiramisu Cake Tray Frozen|2/4.25Lb|70.55
+FN388|Delancey Street Deli|Bun Sandwich Focaccia Olive Oil And Herb Sliced Frozen|80/3.5Oz|42.69
+B2106|La Brea Bakery|Roll Telera 3 Ounce Slice Thaw & Serve Frozen|96/3 Oz|61.36
+K8088|Stonefire|Flatbread Oval Thin 13X5 Frozen|36/3.7Oz|26.87
+57650|Rotella's Italian Bakery|Hoagie Bun Sourdough 6-7" Hinged Frozen|36/3.3Oz|23.84
+VD458|Brickfire Bakery|Bun Hamburger Plain 4" Fully Baked Frozen|120/1.9|33.79
+GJ788|Contigo|Tortilla Corn White 4.75" Street Taco|6/60 Cnt|22.83
+DT178|Contigo|Tortilla Flour 12"|8/12 Cnt|24.80
+PA786|La Banderita|Tortilla Wrap 12" Spinach Herb Flavored|72/3.78|30.87
+CP824|Piancone|Tortilla Sundried Tomato 12" Frozen (Special Order)|6/12 Cnt|35.20
+#cn
+12798|Bountiful Harvest|Sauce Cranberry Jellied|6/#10Can|54.43
+TJ487|Magellan|Cherry Maraschino With Stem|1/1 Gal|29.88
+FA296|Roma|Pepperoncini Whole Imported|4/1 Gal|30.34
+JW816|Luigi|Pepper Red Whole Roasted|12/28 Oz|36.65
+CK250|Roma|Paste Tomato 24%|6/#10Can|53.35
+DV752|WC|Tomato Crushed Concentrated|6/#10Can|34.84
+61578|Roastworks|Corn Sweet Flame Roasted With Peppers Frozen (Special Order)|6/2.50Lb|42.85|fz
+FK562|WC|Cherry Dark Sweet Pitted IQF Frozen (Special Order)|2/5 Lb|37.98|fz
+EV434|Contigo|Corn Super Sweet Fire Roasted IQF Frozen|6/2 Lb|33.74|fz
+GP788|Luigi|Olive Ripe Black Sliced|6/#10Can|69.58
+FA300|Roma|Tomato Sundried Julienne|1/5 Lb|21.40
+#bv
+DM527|Monin|Syrup Dark Chocolate Plastic Bottle|1/1 L|11.28
+B7384|Monin|Syrup French Vanilla Plastic Bottle|4/1 L|36.76
+K1278|Monin|Syrup Caramel Flavor Plastic Bottle|4/1 L|34.72
+58712|Monin|Syrup Toasted Marshmallow Plastic Bottle (Special Order)|4/1 L|41.81
+23978|Monin|Syrup Vanilla Plastic Bottle|4/1 L|37.31
+AR342|Monin|Syrup Caramel Salted Plastic Bottle|4/1 L|37.31
+23934|Monin|Syrup Hazelnut Plastic Bottle|4/1 L|34.72
+#dg
+RK737|Silver Source|Honey Amber Light|1/5 Lb|21.66
+DV710|WC|Syrup Pancake Gold|4/1 Gal|44.14
+DV711|WC|Syrup Pancake Gold|1/1 Gal|13.55
+AND52|Domino|Sugar Brown Light Cane|12/2 Lb|33.86
+EC388|WC|Sugar Cane Granulated X Fine|1/25 Lb|24.89
+19702|Argo|Corn Starch Pure|24/1 Lb|37.23
+15008|Culinary Secrets|Crouton French Cut Garlic|4/2.5 Lb|28.21
+J1942|Miss Vickie's|Chip Potato Kettle Sea Salt Original|64/1.375|48.56
+BEF36|Frito Lay|Chip Variety Mix 30 Count|2/30 Cnt|43.97
+C3266|Rold Gold|Pretzel Twist Tiny Classic|88/1 Oz|45.61
+AV480|Chex|Snack Chex Mix Simply Cheddar|60/.92Oz|34.85
+26304|Hospitality|Cereal Corn Flakes Bulk|4/35 Oz|21.30
+17776|Hospitality|Cereal Cocoa Munchees Bulk|4/35 Oz|28.33
+26318|Hospitality|Cereal Fruit Whirls Bulk|4/35 Oz|25.35
+26328|Hospitality|Cereal Raisin Bran Bulk|4/35 Oz|25.79
+97374|Nature Valley|Cereal Granola Toasted Oat And Honey|4/50 Oz|74.65
+88558|Lance|Cracker Captain Wafer|500/2Cnt|25.03
+CR820|Munchies|Cracker Cheese Peanut Butter|96/1.42|35.28
+H2114|Idahoan|Potato Hashbrown Hearty Cut Dehydrated|6/2.25Lb|60.89
+16333|Hershey|Syrup Chocolate Flavor Squeeze Bottle|1/24 Oz|5.93
+EA984|Magellan|Pecan Pieces Medium Fancy|1/5 Lb|51.10
+80348|Minors|Base Beef Au Jus Paste Concentrate Refrigerated|6/1 Lb|73.97|dy
+H7344|Mccormick|Seasoning Blend Montreal Steak Grill Mates|6/29 Oz|89.85
+CE585|Culinary Secrets|Garlic Powder|1/21 Oz|14.92
+RP538|WC|Salt Kosher Coarse|12/3 Lb|37.80
+CE806|Culinary Secrets|Paprika Spanish|6/16 Oz|61.72
+CV207|Roma|Parsley Flakes|6/16 Oz|18.81
+DT344|WC|Salt Iodized Granular Table Bag|1/25 Lb|10.54
+24584|Culinary Secrets|Soup Cream Of Chicken Condensed Can|12/50 Oz|67.01
+LE996|Ridgecrest|Base Soup Chicken Roasted Paste Jar|6/1 Lb|50.60
+34562|Minors|Base Vegetable Sauteed Mirepoix Refrigerated|6/1 Lb|42.97|dy
+CE574|Culinary Secrets|Pepper Black Cafe Grind 20 Mesh|1/5 Lb|58.13
+EN086|Gold Label(Bases)|Base Beef Gluten Free|6/1 Lb|70.31
+CV618|Assoluti|Pasta Farfalle Medium Bowtie Durum Semolina|2/10 Lb|31.49
+NH752|Luigi|Pasta Macaroni Elbow Heavy Wall|2/10 Lb|21.58
+CV670|Assoluti|Pasta Linguine Bulk 10" Durum Semolina|2/10 Lb|23.39
+CV686|Luigi|Pasta Penne Rigate|2/10 Lb|24.67
+NH756|Assoluti|Pasta Penne Rigate Bulk Durum Semolina|2/10 Lb|25.26
+71023|Everrich|Oil Butter Alternative Liquid Jug|1/1 Gal|18.34
+FM104|Silver Source|Oil Soy Creamy Fry|1/35 Lb|42.56
+DV216|WC|Rice Long Grain Parboiled|1/25 Lb|15.12
+91584|Par Excellence|Rice Wild Long Grain Garden Blend|6/36 Oz|40.00
+CV235|Roma|Oil Canola Extra Virgin Olive Blend 75/25|1/1 Gal|21.58
+33389|Villa Frizzoni|Oil Blend Canola & Extra Virgin Olive 75/25 Import|1/1 Gal|17.16
+JM584|Flavorsmith|Sugar Granulated Packet|2000/2.8|21.41
+#sc
+25582|Smuckers|Jelly Assorted Portion Cup Grape/Strawberry/Mixed Fruit|200/.5Oz|19.73
+GP600|Flavorsmith|Syrup Pancake Waffle Cup|100/1.5|25.67
+CV530|WC|Mustard Yellow Packet|500/5.5G|24.23
+FD168|WC|Mayonnaise Packet|200/12Gm|27.05
+B6118|Heinz Usa|Vinegar Apple Cider Flavor|6/1 Gal|31.37
+DV691|WC|Peanut Butter Creamy|1/5 Lb|13.90
+NW290|Flavorsmith|Ketchup Red Upside Down Plastic Bottle|16/20 Oz|29.09
+12050|Culinary Secrets|Ketchup Fancy 33%|6/#10Can|36.78
+89458|Heinz Usa|Ketchup Jug|6/114 Oz|79.61
+24574|Culinary Secrets|Mayonnaise Creamy Heavy Duty|4/1 Gal|52.13
+NV568|Flavorsmith|Mustard Yellow Squeeze Bottle|16/13 Oz|33.89
+CV167|WC|Mustard Yellow|1/1 Gal|10.28
+23084|Kens|Dressing Ranch Homestyle Refrigerated|4/1 Gal|61.18|dy
+M6030|Ott Food Products|Dressing Honey Mustard|4/1 Gal|55.74
+M6047|Ott Food Products|Dressing Raspberry Vinaigrette|1/1 Gal|17.24
+25816|Marzetti|Dressing Caesar Royal|4/1 Gal|76.27
+PB780|Piancone|Glaze Balsamic|4/27 Oz|41.09
+FV368|Yellowbird|Sauce Sriracha Blue Agave|6/19.6Oz|43.66
+51130|Tabasco|Sauce Pepper Red Hot Glass Bottle|12/5 Oz|38.16
+18732|Culinary Secrets|Sauce Sweet Chili|4/.5 Gal|54.47
+HD182|Ultimo|Sauce Pizza Prepared With Oil And Spices|6/#10Can|42.85
+12072|Villa Frizzoni|Sauce Marinara Fancy|6/#10Can|44.33
+22276|A1 Sauce|Sauce Steak|24/5 Oz|88.00
+22584|Kikkoman|Sauce Soy|4/1 Gal|52.67
+JV873|WC|Sauce Barbecue Moonshine|1/1 Gal|21.94
+VH858|Delancey Street Deli|Pickle Kosher Dill Spear 275-325 Count Refrigerated|1/5 Gal|43.69|dy
+#fz
+CV818|Roma|Onion Ring Beer Battered 5/8" Frozen|6/2.5 Lb|52.93
+16860|Tornados|Tornado Breakfast Sausage Egg Cheese Frozen|24/3 Oz|22.94
+VP222|Krusteaz|Waffle Belgian 7" Round Individually Wrapped Frozen|36/5 Oz|93.73
+71760|Chef Francisco|Sauce Hollandaise Frozen|6/3 Lb|71.12
+C0086|Harvest Creations|Appetizer Tomato Green Fried Breaded IQF Frozen|6/2 Lb|73.85
+AT890|Kronos Foods|Gyro Beef And Lamb Sliced Fully Cooked Frozen|2/5 Lb|74.21
+CP994|Luigi|Fries 3/8" Regular Cut Clear Coat Frozen|6/4.5 Lb|39.51
+M5544|Louisa Food Products|Pasta Tortellini Cheese Partially Cooked Frozen|2/5 Lb|40.83
+CP010|CM|Soup Creamy Tomato Basil Bisque Heat & Serve Frozen|4/4 Lb|43.98
+CP066|CM|Soup Broccoli And Cheese Heat & Serve Frozen|4/4 Lb|49.11
+E0508|Campbell's Reserve|Soup Lobster Bisque With Sherry Frozen|4/4 Lb|57.69
+DW372|WC|Soup Italian Wedding Condensed Frozen (Special Order)|3/4 Lb|52.43
+CP022|CM|Soup Chicken Noodle Heat & Serve Frozen|4/4 Lb|42.89
+EC064|Delancey Street Deli|Soup Chicken Tortilla Frozen|4/4 Lb|57.75
+58796|Chef Francisco|Soup Chicken Tortilla Ready To Use Frozen|4/8 Lb|108.98
+66690|Tony's|Pizza Pepperoni 5" Deep Dish Individually Wrapped Frozen|24/5.45|33.70
+#bv
+AVK66|Magellan|Juice Lemon 100% Ready To Use|4/1 Gal|45.66
+NJ904|Zing Zang|Drink Mix Bloody Mary Plastic Bottle|12/32 Oz|48.04
+65338|Finest Call|Puree Strawberry 21%|12/1 L|56.26
+65330|Finest Call|Bar Mix Pina Colada 23% (Special Order)|12/1 L|57.25
+C1358|Finest Call|Bar Mix Margarita Ready To Use|12/1 L|49.47
+65286|Finest Call|Bar Mix Sweet And Sour Ready To Use|12/1 L|54.45
+65316|Finest Call|Syrup Grenadine|12/1 L|57.60
+EW714|Roses|Bar Mix Simple Syrup (Special Order)|12/1 L|83.51
+28238|Finest Call|Bar Mix Triple Sec|12/1 L|55.13
+GN422|Ridgeline|Coffee Decaffeinated Premium Ground Filter Pack|128/1.5|141.21
+GN438|Ridgeline|Coffee Premium Ground Filter Pack|128/1.5|147.91
+NR268|White Rock|Soda Ginger Ale Can|24/7.5Oz|14.54
+GL216|Boylan Bottling|Soda Ginger Beer Heritage 6.8 Ounce Glass Bottle|24/200Ml|28.13
+K4228|White Rock|Soda Tonic Water 10 Ounce Glass|24/10 Oz|23.51
+VB558|Rejuv|Juice Cranberry 10% Ready To Drink Aseptic|12/46 Oz|57.99
+DP360|Ocean Spray|Juice Cranberry 100%|8/64 Oz|40.92
+13084|Rejuv|Juice Tomato 100% Ready To Drink Aseptic|12/46 Oz|43.18
+B2966|Sun Orchard|Juice Lime 100% Pasteurized Refrigerated|4/1 Gal|66.91
+B2967|Sun Orchard|Juice Lime 100% Pasteurized Refrigerated|1/1 Gal|19.86
+W6396|Hiland Dairy|Juice Orange 100% Plastic Refrigerated|4/1 Gal|32.50
+55816|Musselman|Juice Apple 100% Plastic Bottle|8/64 Oz|52.81
+M9682|Red Bull|Drink Energy Original Aluminum Can|24/8.4Oz|43.76
+TB392|Rejuv|Juice Pineapple 100%|24/7.2Oz|25.96
+J6042|Red Bull|Drink Energy 8.4 Ounce Sugar Free|24/8.4Oz|48.05
+GR452|Rejuv|Juice Cocktail Cranberry 27% Can|24/7.2Oz|21.58
+TB390|Rejuv|Juice Grape 100%|24/7.2Oz|20.68
+GR454|Rejuv|Juice Grapefruit Ready To Drink|24/7.2Oz|22.92
+88734|Finest Call|Puree Watermelon (Special Order)|12/1 L|57.89
+VV170|Numi Organic Tea|Tea Variety Collection (Special Order)|6/18 Cnt|35.69
+RH052|Guest House|Tea Iced Sweet Filter Pack|8/3.3 Lb|45.16
+87566|Trescerro|Tea Iced Bag Filter Pack Automatic Brew|32/4 Oz|38.35
+ATW98|Ascend|Water Purified Drinking|24/16.9|4.36
+N8820|San Pellegrino Usa|Water Sparkling Plastic Bottle|24/500Ml|29.09
+EE726|Boylan Bottling|Water Tonic Glass Bottle|24/200Ml|28.12
+#cl
+DV984|FM|Detergent Manual Dish Premium Trio Easy Snap Concentrate|2/1 Gal|101.84
+GH948|FM|Detergent Machine Metal Safe|1/5 Gal|96.74
+DV972|FM|Cleaner Floor Enzyme Concentrate|4/1 Gal|123.63
+EA940|FM|Cleaner Glass Multisheen Multiple Surface Easy Snap|2/1 Gal|58.58
+EC628|FM|Polish Stainless Steel Aerosol|6/16 Oz|60.67
+FR142|FM|Soap Hand Foam Antibacterial|4/1250Ml|76.54
+EA932|FM|Degreaser Multi Surface Easy Snap|2/1 Gal|68.68
+DT452|FM|Cleaner Flat Top Grill Non Caustic Heatalizer|32/3 Oz|49.23
+DW004|FM|Sanitizer Super San Quaternary Easy Snap|2/1 Gal|124.38
+DT454|FM|Sanitizer Dish Machine Chlorine Quintet|1/5 Gal|75.45
+DT448|FM|Rinse Agent All Temperature Kleer Kwik Dishwasher|1/5 Gal|123.80
+#ds
+DV424|FM|Napkin Beverage 9.5X9.5 Black 2 Ply|4/250Cnt|27.14
+DT316|FM|Towel Hand Hardwound Roll White H1|6/700 Ft|67.40
+EG066|FM|Bowl Foam 12 Ounce White Rim|8/125Cnt|29.67
+RB148|Propak|Straw Jumbo 7.75" Black Individually Wrapped|10/500|50.49
+RB078|Propak|Straw Sipper Stir 5.25" Black Unwrapped|10/1000|21.75
+76896|Solo Cup Company|Lid Cup Dome Hot 12-24 Ounce Travel Black|10/100|74.25
+PF368|FM|Lid Cup Plastic 12-24 Ounce X-Slot|10/100|42.20
+PF366|FM|Cup Drink Plastic 16-18 Ounce Clear PET|20/50Cnt|118.68
+PF364|FM|Cup Drink Plastic 12-14 Ounce Clear PET|20/50Cnt|104.18
+PF358|FM|Lid Portion Cup Plastic 1.5-2.5 Ounce|20/125|35.67
+PF986|FM|Sleeve Cup Coffee 10-20 Ounce Kraft|10/100|37.51
+PK096|FM|Carrier Drink Fiber 4 Cup|2/150Cnt|57.27
+PF414|FM|Cup Paper Hot 16 Ounce White|20/50Cnt|78.34
+EV472|Silver Source|Foil Aluminum Standard 18"X1000' Roll|1/1000Ft|71.85
+84064|Propak|Film Plastic 24" Roll Cutter Box|1/2000Ft|43.62
+83234|Propak|Film Plastic 18" Roll Cutter Box|1/2000Ft|32.59
+RE982|Propak|Spoon Plastic Medium Weight White 6" Bulk|10/100|16.51
+N8786|Sabert|Cutlery Kit Knife Fork Spoon Napkin Rolled (Special Order)|1/100Cnt|112.41
+PJ744|FM|Container Plastic 1 Compartment 9X9 Hinged|2/75 Cnt|65.96
+23972|Propak|Can Liner Clear 33X39 33 Gallon 1.2 Mil|10/10Cnt|41.67
+24470|Propak|Can Liner Black 38X58 60 Gallon 1.6 Mil|10/10Cnt|80.72
+JC474|Affex|Can Liner 55-60 Gallon 38X58 1.2 Mil Black|5/20 Cnt|42.85
+ED350|FM|Can Liner 16 Gallon Black 24X32 .9 Mil|25/20Cnt|56.27
+PF342|FM|Cup Portion Plastic 2 Ounce Translucent|10/250|39.33
+LK612|Propak|Cup Portion Souffle 5.5Oz Translucent (Special Order)|10/250|106.87
+TB776|Propak|Bag Carryout Paper 4 Pound Kraft|1/500Cnt|13.12
+H5082|Fischer|Bag Paper Silverware 2.75X10" White|1/2000|39.79
+82092|Propak|Bag Plastic Zipseal Clear Gallon|1/250Cnt|41.42
+HC426|Handgards|Glove Nitrile Extra Large Powder Free Black|10/100|54.41
+EV996|Silver Source|Glove Nitrile Small Powder Free Amethyst|10/100|56.40
+AAG38|Propak|Liner 16.375X24.375 White Quilon|1/1000|61.98
+85594|Propak|Guest Check With Receipt 1 Part Green|50/1 Cnt|34.38
+D1824|Royal Paper Products|Towelette Moist Scented Lemon 5X7|1/1000|29.18
+NJ046|FM|Towelette Moist Lemon Individually Wrapped|1/1000|19.00
+HL094|Sterno|Candle Liquid Wax 15 Hour Soft Light|96/1 Cnt|86.68
+CC988|Propak|Fuel Chafing 6 Hour Wick Twist Cap|24/7.11|70.60
+GH926|FM|Dispenser Soap Hand Foam Black Manual|1/1 Cnt|0.01
+`;
+/* Ben E. Keith: id|brand|description|pack|category (no prices on the worksheet) */
+const BEK_DATA=`
+146931|PACKER|Apple Honeycrisp|1/10 LB|pr
+001045|FRSH/KTH|Apple Red Delicious XF USDA|1/10 LB|pr
+134847|EWIMPOR|Artichoke Heart Quartered|6/88 OZ|cn
+105208|MRKN/FC|Asparagus Large Us #1|1/11 LB|pr
+162468|MRKN/RS|Avocado Half Fresh IW|1/4.5 LB|pr
+103316|KTH/VAL|Bacon Layout Sliced 18/22|1/15 LB|mt
+214452|ESSNTIAL|Bag Freezer Reclosable 1 Gal|1/200 CT|ds
+875038|VALUGA|Bag Holder Saddle Pack|2/1 EA|ds
+875385|CONTPOL|Bag Ice 10 Lb Draw String|1/500 CT|ds
+129703|DURO|Bag Paper Kraft Shopper 70 Lb|1/200 CT|ds
+168500|CONTPOL|Bag Plastic T-shirt 13x10x23|1/1000 CT|ds
+201902|ESSNTIAL|Bag Plastic T-shirt White|1/1000 CT|ds
+875067|HANDGA|Bag Poly Deli 8.5x8.5 Flip Top|10/200 CT|ds
+129705|ESSNTIAL|Bag Reclosable Pint 6.5x6|1/500 CT|ds
+398817|SARA LEE|Bagel Plain Sliced|72/2.3 OZ|bk
+018020|PACKER|Banana Premium Us #1|1/10 LB|pr
+164766|ZINGZAN|Bar Mix Bloody Mary|12/32 OZ|bv
+134706|C LOPEZ|Bar Mix Cream Of Coconut|24/15 OZ|bv
+029096|MRKN/RS|Bar Mix Juice Margarita|4/1 GAL|bv
+630976|LASCO|Bar Mix Lime Sweet & Sour|12/34 OZ|bv
+178544|GAMBINO|Bar Mix Olive Juice|6/25 OZ|bv
+639006|FIN CALL|Bar Mix Pina Colada|12/1 LTR|bv
+630907|DAILYS|Bar Mix Strawberry Daiquiri|9/64 OZ|bv
+811108|MINORS|Base Vegetable Mirepoix|6/1 LB|dy
+209425|CRKSTON|Beef Chuck Clod Boneless|8/1 PC|mt
+138541|MSTRCHE|Beef Chuck Flap Short Rib|6/2 PC|mt
+504228|CHEFSTB|Beef Flank Steak Choice Fresh|1/47 LB|mt
+506235|WINN|Beef Patty Angus 75/25|20/8 OZ|mt
+131633|WINN|Beef Patty Ground Angus 80/20|40/4 OZ|mt
+508108|ADVANC|Beef Steak Fritter Legend|32/4.5 OZ|mt
+512161|KVPC|Beef Tip Tenderloin|2/5 LB|mt
+115606|1855|Beef Top Butt Baseball 8 Oz|20/8 OZ|mt
+116926|1855|Beef Top Butt Baseball 8 Oz|20/8 OZ|mt
+023110|FRSH/KTH|Berry Mix Rasp/Blue/Black|12/6 OZ|pr
+413381|ISLAND O|Beverage Mix Margarita|12/32 OZ|bv
+023005|PACKER|Blueberry|12/6 OZ|pr
+216434|ESSNTIAL|Bowl Foam 10-12 Oz White|8/125 CT|ds
+223021|STARPIZZ|Box Flatbread 7x14x1 Kraft|1/50 CT|ds
+109203|JOHNSON|Bratwurst 5/1|2/5 LB|mt
+693031|KIKKOM|Bread Crumbs Panko|1/25 LB|dg
+125991|STONEFIR|Bread Flat Oval Thin 13x5|36/3.7 OZ|bk
+147052|LABAGUE|Bread Focaccia 1/2 Sheet|4/2 LB|bk
+394391|LABAGUE|Bread French Baguette 22 In|20/10 OZ|bk
+394573|KRONOS|Bread Pita Naan 8 In|12/8 CT|bk
+394388|ROTELLA|Bread Rye Reuben 1/2 In Slice|6/31 OZ|bk
+189661|FRSH/KTH|Bread Texas Toast White|10/24 OZ|bk
+199964|MRKN/FC|Broccolini 18 Ct Iceless|1/18 CT|pr
+889002|DISCO|Broom Yellow Angle Heavy Duty|1/1 EA|cl
+918089|TX|Brush Grill Double Side Extra HD|1/1 EA|cl
+081042|MRKN/RS|Brussels Sprouts Wash & Trim|3/2 LB|pr
+394843|ROTELLA|Bun Bratwurst 5.75 In|54/2.31 OZ|bk
+104291|ROTELLA|Bun Brioche Split Top|6/8 CT|bk
+189663|FRSH/KTH|Bun Hamburger White 4 In|8/12 CT|bk
+189657|FRSH/KTH|Bun Hot Dog 6 In|8/12 CT|bk
+189580|GLDHRVS|Butter Blend Unsalted|36/1 LB|dy
+115730|GRASSLN|Butter Pc Cup Whipped|720/5 GRM|dy
+389018|GLDHRVS|Butter Solid Unsalted|36/1 LB|dy
+414217|LABAGUE|Cake Carrot|4/78 OZ|bk
+414208|LABAGUE|Cake Chocolate Fudge|4/64 OZ|bk
+414054|SWT STRT|Cake Chocolate Thunder|2/4 LB|bk
+414173|LABAGUE|Cake Fudge Caramel 10 In|2/102 OZ|bk
+414168|LABAGUE|Cake Italian Cream 10 In|2/102 OZ|bk
+414219|LABAGUE|Cake Lemon Cream 2 Layer|4/62 OZ|bk
+414117|TASTE IT|Cake Limoncello Mascarpone|2/3.5 LB|bk
+177201|DAVIDS|Cake Red Velvet Individual|24/5.25 OZ|bk
+146421|LABAGUE|Cake Tres Leches 16 Cut|2/92 OZ|bk
+800097|ANDES|Candy Creme De Menthe Bulk|1/20 LB|dg
+800308|HERSHEY|Candy Hershey Bar Plain|1/36 CT|dg
+169366|CANNOLI|Cannoli Cream Tube|4/1.5 LB|bk
+180884|CANNOLI|Cannoli Shell Baked Large|1/48 CT|bk
+883674|CELLUCA|Cap Bouffant 24 In White|1/100 CT|ds
+098014|MRKN/FC|Carrot Jumbo US #1|1/25 LB|pr
+118382|PACKER|Carrot Tri-colored Heirloom|1/25 LB|pr
+102026|FRSH/KTH|Celery Stalk Med|1/3 CT|pr
+799349|HOSPTLT|Cereal Oats Quick|12/42 OZ|dg
+735025|GLDHRVS|Cheese American Sliced 120 Ct|4/5 LB|dy
+180899|BOURSIN|Cheese Boursin Garlic & Herb|12/5.3 OZ|dy
+171142|GLDHRVS|Cheese Cheddar Shred Regular|2/5 LB|dy
+151499|GLDHRVS|Cheese Cheddar Slice Mild|6/1.5 LB|dy
+742002|GLDHRVS|Cheese Cream Loaf Grade A|10/3 LB|dy
+132429|GLDHRVS|Cheese Cream Pc Cup|100/1 OZ|dy
+191843|NIKOS|Cheese Feta Crumble|4/5 LB|dy
+762436|GLDHRVS|Cheese Goat Log Mini 11 Oz|6/11 OZ|dy
+747004|BELGIOIO|Cheese Mozzarella Ball Fresh Cryovac|12/8 OZ|dy
+168750|BELLACI|Cheese Mozzarella Feather Shred|4/5 LB|dy
+747088|BELGIOIO|Cheese Mozzarella Log Sliced|8/1 LB|dy
+750033|DOMINA|Cheese Parmesan Grated|4/5 LB|dy
+158414|BELLACI|Cheese Parmesan Shaved|2/5 LB|dy
+158420|BELLACI|Cheese Parmesan Shredded|2/5 LB|dy
+170213|BELLACI|Cheese Provolone Slice|6/1.5 LB|dy
+227793|JAIMITO|Cheese Queso Fresco Wheel|2/5 LB|dy
+660556|GEHLS|Cheese Sauce Mild Cheddar|6/#10 CAN|dg
+129033|SCHREIB|Cheese Swiss Slice 1 Oz|8/24 OZ|dy
+179553|LABAGUE|Cheesecake Baileys Irish Cream|2/64 OZ|bk
+177269|SWT STRT|Cheesecake Blueberry Cobbler|2/83 OZ|bk
+132338|LABAGUE|Cheesecake Creme Brulee 10 In|4/80 OZ|bk
+415204|SWT STRT|Cheesecake Dulce De Leche|2/72 OZ|bk
+105135|CFACTOR|Cheesecake Godiva Double Chocolate|2/80 OZ|bk
+105719|LABAGUE|Cheesecake Plain 10 In|4/74 OZ|bk
+415137|SWT STRT|Cheesecake Raspberry White Chocolate|2/87 OZ|bk
+415148|SWT STRT|Cheesecake Triple Chocolate|2/92 OZ|bk
+114521|TOSCHI|Cherry Amarena In Heavy Syrup|6/1 KIL|cn
+304052|DOLE|Cherry Dark Sweet Pitted IQF|2/5 LB|fz
+122995|ELLINGT|Cherry Maraschino Lg No Stem|6/.5 GAL|cn
+550202|KOCH|Chicken Breast 6 Oz Butterfly|2/10 LB|mt
+198711|PLATHVS|Chicken Tender Flat Breaded 2.6 Oz|2/5 LB|mt
+121792|KOCH|Chicken Thigh Boneless Skinless Raw|4/10 LB|mt
+149634|KOCH|Chicken Thigh Boneless Skinless Raw|4/10 LB|mt
+487156|PACKER|Chicken Thigh Meat Raw Boneless|4/10 LB|mt
+699056|DEEPRIV|Chip Potato Kettle Sea Salt|24/2 OZ|dg
+556804|FRITOLA|Chip Variety Mix Classic|2/30 CT|dg
+104446|PACKER|Cilantro 1 Lb Cello Wash & Trim|1/1 LB|pr
+774060|SPICECLS|Cinnamon Ground|1/18 OZ|dg
+885249|SSDC|Cleaner Floor Track|128/2 OZ|cl
+885022|ESSNTIAL|Cleaner Oven & Grill|4/1 GAL|cl
+111179|ESSNTIAL|Cleaner Oven & Grill Aerosol|6/17.5 OZ|cl
+191817|ELLINGT|Cobbler Cherry|4/5 LB|bk
+191818|ELLINGT|Cobbler Peach|4/5 LB|bk
+640408|ELGTNCO|Coffee Decaf 100% Arabica Filter Pack|64/2 OZ|bv
+640495|S&D|Coffee Rainforest Select|42/2.5 OZ|bv
+163636|EOTE|Coffee Whole Bean Espresso House|1/5 LB|bv
+092074|PACKER|Coleslaw Kit Shred W/Dressing|2/5 LB|pr
+161875|DART|Container Paper 8 Oz White Combo|1/250 CT|ds
+872454|DART|Container Plastic Hinged 1-Comp|2/125 CT|ds
+819251|DART|Container Plastic Sandwich Hinged 1-Comp|4/125 CT|ds
+690152|ROLAND|Corn Meal Polenta Med Yellow|4/5 LB|dg
+107070|PACKER|Corn Yellow #1 Fresh|1/48 CT|pr
+501494|BREADR|Corned Beef Whole Muscle Sliced|6/2 LB|mt
+115478|TYSON|Cornish Hen Premium|24/24-28 OZ|mt
+771306|NABISCO|Cracker Assorted Entertainment|4/40 OZ|dg
+771510|LANCE|Cracker Captain Wafer|500/2 CT|dg
+166621|AUSTIN|Cracker Cheese On Cheese|96/.375 OZ|dg
+121453|LANCE|Cracker Cheese Peanut Butter|120/1.29 OZ|dg
+772080|HONEYM|Cracker Graham Honey Maid 2 Ct|200/2 CT|dg
+172737|HILAND|Cream Heavy Whipping 40%|9/.5 GAL|dy
+111420|FRSH/KTH|Cream Whipping Heavy 40% UHT|12/32 OZ|dy
+111423|FRSH/KTH|Creamer Half & Half Portion Cup|360/0.375 OZ|dy
+556281|DAIRYST|Creamer Half and Half|12/32 OZ|dy
+639204|INTL DEL|Creamer Portion Caramel Macchiato|288/0.5 OZ|dy
+639048|INTL DEL|Creamer Portion French Vanilla|288/0.5 OZ|dy
+201782|PILLSBRY|Croissant Bun Sliced 2 Oz|80/2 OZ|bk
+127324|MARZETT|Crouton Garlic & Butter|4/40 OZ|dg
+109001|PACKER|Cucumber Large English 12 Ct|1/12 CT|pr
+814502|PERFCTT|Cup Paper Hot 12 Oz Coffeehaze|20/50 CT|ds
+104175|ULTRACL|Cup Plastic 16 Oz Clear|20/50 CT|ds
+815809|ESSNTIAL|Cup Plastic Souffle 2 Oz Translucent|10/250 CT|ds
+155995|BROWNE|Cup Sauce 2.5 Oz Stainless|1/12 CT|ds
+871093|SMARTST|Cutlery Fork Black MW Dispenser|24/40 CT|ds
+160633|SMARTST|Cutlery Fork Black MW Refill|24/40 CT|ds
+871349|SABERT|Cutlery Kit KFS Roll Silver|1/100 CT|ds
+160634|SMARTST|Cutlery Knife Black MW Refill|24/40 CT|ds
+871111|SMARTST|Cutlery Spoon Black MW Dispenser|24/40 CT|ds
+160632|DIXIEULT|Cutlery Teaspoon Black MW Refill|20/40 CT|ds
+134554|ELARA|Cutlery Teaspoon White MW|1/1000 CT|ds
+885020|ESSNTIAL|Degreaser Cleaner|4/1 GAL|cl
+887056|ESSNTIAL|Detergent Speed Clean|1/5 GAL|cl
+162326|SMARTST|Dispenser Cutlery Tritower|1/1 EA|ds
+141879|EASYNAP|Dispenser Napkin Tower Black|1/1 EA|ds
+918468|TOPPO|Dispenser Pump Kit|1/1 EA|ds
+140607|ELLINGT|Dough Biscuit Southern Style|216/2.2 OZ|bk
+432441|VALUZO|Dough Cookie Chocolate Chip|320/1 OZ|bk
+432144|CHIPPER|Dough Cookie Chocolate Chip Chunk|214/1.5 OZ|bk
+432805|RICHS|Dough Cookie Chocolate Chip SF|200/0.75 OZ|bk
+432384|SWT DISC|Dough Cookie Red White & Blue|240/1.33 OZ|bk
+412482|SCHULST|Dough Danish Assorted Mini|120/1.5 OZ|bk
+139803|BELLPAS|Dough Danish Pastry Mini Assorted|120/1.5 OZ|bk
+412049|PILLSBRY|Dough Puff Pastry 10x15|20/12 OZ|bk
+119442|ELLINGT|Dressing Buttermilk Ranch GF|4/1 GAL|sc
+662407|GLDHRVS|Dressing Caesar Classic|2/1 GAL|sc
+662641|KENS|Dressing Champagne Vinaigrette|4/1 GAL|sc
+662415|GLDHRVS|Dressing Greek Feta|2/1 GAL|sc
+119448|ELLINGT|Dressing Honey Mustard|4/1 GAL|sc
+662241|OTTS|Dressing Honey Mustard|4/1 GAL|sc
+662417|GLDHRVS|Dressing Thousand Island|2/1 GAL|sc
+181943|OTTS|Dressing Vinaigrette Raspberry|4/128 OZ|sc
+168926|RED BULL|Drink Energy Original|24/8.4 OZ|bv
+168927|RED BULL|Drink Energy Sugar Free|24/8.4 OZ|bv
+553079|RED BULL|Drink Energy White Peach Sugar Free|24/8.4 OZ|bv
+162912|COCKBU|Drink Ginger Beer Can|24/12 OZ|bv
+142363|ELLINGT|Egg Fresh Shell Large USDA AA|1/15 DZN|dy
+189196|SUNNYFS|Egg Omelette W/ Ham Cheese Veg|54/3 OZ|fz
+393795|PAPETTIS|Egg Omelette W/ Cheddar Cheese|72/3.5 OZ|fz
+190102|ELLINGT|Egg Whole Easy Eggs w/Citric|15/2 LB|dy
+181897|GRIFFIN|Extract Vanilla Imitation|1/1 GAL|dg
+197146|ESSNTIAL|Film 12x2000 Clear Wrap|1/1 ROLL|ds
+178343|DURABLE|Film 24x2000 Clear Wrap|1/1 ROLL|ds
+640040|BUNN|Filter Coffee 1/2 Gal Brew|1/1000 CT|ds
+114042|MILLERM|Flour Hotel & Restaurant All Purpose|1/25 LB|dg
+688043|GOLDME|Flour Pizza 00 Neapolitan|1/50 LB|dg
+278125|PACKER|Flower Edible Orchid Fresh|1/100 CT|pr
+116607|ESSNTIAL|Foil 18x500 Roll Heavy Duty|1/1 ROLL|ds
+185033|ESSNTIAL|Foil Sheet 10.75 x 12 In|6/500 CT|ds
+536158|HORMEL|Frank All Beef 5/1 6 Inch|1/10 LB|mt
+536120|FARMLA|Frank All Meat 5/1|1/10 LB|mt
+226369|KTH/HOM|French Fries Skin On 3/8 In|6/4.5 LB|fz
+122295|MRKN/RS|Fruit Salad Deluxe|1/8 LB|pr
+154858|KKE|Fuel Chafing 6 Hr Handy Wick|1/24 CT|ds
+774201|ITALROSE|Garlic Minced In Oil|6/32 OZ|dy
+630604|GATORA|Gatorade G2 Fruit Punch|24/12 OZ|bv
+169878|GATORA|Gatorade G2 Glacier Freeze|24/12 OZ|bv
+630609|GATORA|Gatorade G2 Grape|24/12 OZ|bv
+630603|GATORA|Gatorade Lemon Lime All Star|24/12 OZ|bv
+630210|GATORA|Gatorade Mix Orange|14/51 OZ|bv
+206475|GATORA|Gatorade Zero Glacier Cherry|24/12 OZ|bv
+095105|FRSH/KTH|Ginger Root Fresh|1/5 LB|pr
+772803|N|Granola Bar Chewy Variety Pack|1200/0.89 OZ|dg
+218106|PURLEYE|Granola Original|2/5 LB|dg
+027123|FRSH/KTH|Grapefruit Ruby Choice 12 Ct|1/12 CT|pr
+797233|SHAWMIL|Gravy Mix Peppered|6/1.5 LB|dg
+095460|PACKER|Greens Spectrum Mix 8 Oz|1/8 OZ|pr
+311156|HARVSTF|Guacamole Extreme Supreme|12/1 LB|pr
+878041|NATIONA|Guest Check Pink Board|50/50 CT|ds
+889089|DISCO|Handle Mop 60 In Super Jaws|1/1 EA|cl
+104032|FRSH/KTH|Herb Basil Sweet|1/1 LB|pr
+104003|FRSH/KTH|Herb Chive Fresh|1/1 LB|pr
+104073|FRSH/KTH|Herb Dill Fresh|1/1 LB|pr
+104045|FRSH/KTH|Herb Mint Fresh|1/1 LB|pr
+104154|MRKN/FC|Herb Sage Fresh|1/1 LB|pr
+793079|BUSYBEE|Honey Pure Light Amber|6/80 OZ|dg
+641102|NESTLE|Hot Chocolate Rich Individual|6/50 CT|bv
+184209|SABRA|Hummus Spread Classic|3/30 OZ|pr
+199528|ELLINGT|Hushpuppy Corn Fritter|2/5 LB|fz
+171082|BOMB|Ice Cream Bar Bomb Pop Jr|72/1.75 OZ|dy
+168149|TILLAMO|Ice Cream Peaches N Cream|1/3 GAL|dy
+138685|ELLINGT|Ice Cream Vanilla Premium|1/3 GAL|dy
+146072|VAULTIC|Ice Cube Princess Cut 2 In|18/6 CT|bv
+885301|CLAIRE|Insect Killer Bug Buster Spray|6/15 OZ|cl
+677079|SMUCKE|Jelly Portion Assorted Plastic Cup|200/0.5 OZ|sc
+179792|RUBYKIS|Juice Apple 100%|8/64 OZ|bv
+620246|CAPRISU|Juice Berry 100% Juice|40/6 OZ|bv
+188199|RUBYKIS|Juice Grape 100%|24/7.2 OZ|bv
+035255|MRKN/RS|Juice Lime Fresh Squeezed|4/1 GAL|bv
+035255|MRKN/RS|Juice Lime Fresh Squeezed|4/1 GAL|bv
+119170|ELLINGT|Juice Orange 100% Unsweetened|12/32 OZ|bv
+164698|HILAND|Juice Orange No Pulp|4/1 GAL|bv
+188207|RUBYKIS|Juice Pineapple 100%|24/7.2 OZ|bv
+620161|DOLE|Juice Pineapple 100% Unsweetened|48/6 OZ|bv
+164740|1906|Ketchup Fancy 33% Solids|6/114 OZ|sc
+146968|1906|Ketchup Individual 9 Gram PC|1000/9 GRM|sc
+878231|DAYMAR|Label 2x3 Rotation|1/250 CT|ds
+383460|STOUFFE|Lasagna Meat|4/96 OZ|fz
+028095|PACKER|Lemon Choice 1 Dozen|1/1 DZN|pr
+028074|MRKN/ES|Lemon Choice 165 Ct|1/35 LB|pr
+028100|PACKER|Lemon Choice Mini Pack 34-44 Ct|1/7 LB|pr
+126052|MRKN/RS|Lettuce Romaine Chopped|6/2 LB|pr
+126180|MRKN/RS|Lettuce Romaine Ribbon|6/2 LB|pr
+104435|ULTRACL|Lid Plastic 12-24 Oz Straw Slot|10/100 CT|ds
+860117|DART|Lid Plastic 16 Oz Translucent Liftlock|10/100 CT|ds
+815812|ESSNTIAL|Lid Plastic 2 Oz Clear|20/125 CT|ds
+814505|DIXIE|Lid Plastic Dome 10-20 Oz White|10/100 CT|ds
+812685|DART|Lid Plastic Dome Sip Thru Black|10/100 CT|ds
+890161|SHATSHL|Light Bulb Heat Lamp Clear|1/1 EA|ds
+029078|FRSH/KTH|Lime 12 Ct|1/12 CT|pr
+029028|PACKER|Lime Persian #1 175 Ct|1/40 LB|pr
+875203|MCNAIRN|Liner Basket 12x12 Newspaper|1/2000 CT|ds
+875493|PANHND|Liner Pan Full Ovenable|1/100 CT|ds
+197238|ESSNTIAL|Liner Trash 56 Gal Silver|1/50 CT|ds
+129725|GLDHRVS|Margarine Portion Cup Churn Spread|432/10 GRM|dy
+800711|JETPUFED|Marshmallow Jet Puffed|12/16 OZ|dg
+119451|ELLINGT|Mayonnaise Extra Heavy Duty|4/1 GAL|sc
+170886|ELLINGT|Mayonnaise Portion Foil Pouch|200/12 GRM|sc
+230519|MAX PKG|Meal Kit KFS Napkin S&P Black|1/250 CT|ds
+038230|FRSH/KTH|Melon Variety Pack|1/1 BOX|pr
+121451|SHAMRO|Milk 1% 7 Oz Bottles|24/7 OZ|dy
+166977|HILAND|Milk 2% Reduced Fat Gal|4/1 GAL|dy
+798080|SILK|Milk Almond Non Dairy|6/64 OZ|dy
+798022|MAGNOLI|Milk Condensed Sweetened|24/14 OZ|cn
+197172|CALIFIA|Milk Oat Barista Blend|12/32 OZ|dy
+164741|HILAND|Milk Whole 1 Gal|4/1 GAL|dy
+129419|ABCO|Mop Bucket Blue Down Press|1/1 EA|cl
+889156|KKE|Mop Head Large Blue Pull Thru|2/1 EA|cl
+407256|SPUNKM|Muffin Assorted Bulk Pack|96/2.25 OZ|bk
+407186|SPUNKM|Muffin Blueberry Crumb|24/4 OZ|bk
+407264|SPUNKM|Muffin Chocolate Chunk Decadent|24/4 OZ|bk
+140270|MRKN/FC|Mushroom Portobello Fresh|1/5 LB|pr
+473454|PANAPES|Mussel Black Blue Whole Shell|10/1 LB|sf
+664021|ROLAND|Mustard Dijon Imported|6/29.9 OZ|sc
+170887|ELLINGT|Mustard Portion Pouch 200 Ct|200/5.5 GRM|sc
+124165|KTH/VAL|Mustard Prepared|4/1 GAL|sc
+880114|HOFFMAS|Napkin Band White Paper|4/2500 CT|ds
+174731|PATERSO|Napkin Beverage Black 1 Ply|16/250 CT|ds
+126330|DIXIEULT|Napkin Dixie Ultra 2-Ply White|24/250 CT|ds
+170036|BELPRIM|Oil Olive Extra Virgin|4/3 LTR|dg
+205940|BELLACI|Oil Trio Blended Cooking Bag-in-Box|1/10 LTR|dg
+779284|ROLAND|Oil Truffle White Imported|6/8.5 OZ|dg
+682224|ROLAND|Olive Greek Kalamata Pitted|6/6.93 LB|cn
+682223|RON SON|Olive Green Queen Pimento Stuffed|4/1 GAL|cn
+150015|MRKN/RS|Onion Green Iceless|1/2 LB|pr
+151045|FRSH/KTH|Onion Red Jumbo|1/5 LB|pr
+151009|MRKN/FC|Onion Red Jumbo Us #1|1/25 LB|pr
+140292|SUPERIO|Onion Ring Breaded 3/8 In|9/2 LB|fz
+155063|FRSH/KTH|Onion Yellow Jumbo|1/10 LB|pr
+031150|FRSH/KTH|Orange Choice 12 Ct|1/1 DZN|pr
+888075|ESSNTIAL|Pad Scouring Nylon 6x9 In|1/15 CT|cl
+223860|ELLINGT|Pan Spray Coating GF|6/17 OZ|dg
+923670|VOLLRAT|Pan Steamtable Half 6 Inch|1/1 EA|ds
+142730|BAKECR|Pancake Buttermilk|144/1.3 OZ|fz
+160018|MRKN/RS|Parsley Curly Dark Green #1|4/1 LB|pr
+774723|SPICECLS|Parsley Flakes|1/10 OZ|dg
+095230|PACKER|Parsnip|12/1 LB|pr
+205598|BELPRIM|Pasta Farfalle Bowtie|2/10 LB|dg
+205601|BELPRIM|Pasta Orzo|2/10 LB|dg
+205596|BELPRIM|Pasta Penne Rigate|2/10 LB|dg
+222008|COLD|Paste Miso Red|6/14 OZ|dy
+307517|DOLE|Peach Sliced IQF|2/5 LB|fz
+165099|ELLINGT|Peanut Butter Creamy|6/5 LB|sc
+109827|PLANTER|Peanut Salted Individual|48/1.75 OZ|dg
+795795|FISHER|Pecan Pieces Small Fancy|1/5 LB|dg
+165041|MARKON|Pepper Bell Green|1/5 LB|pr
+165047|FRSH/KTH|Pepper Bell Red|1/5 LB|pr
+165162|GRANSAB|Pepper Black Table Grind|1/5 LB|dg
+165073|FRSH/KTH|Pepper Jalapeno|1/5 LB|pr
+685057|DUNBAR|Pepper Red Roasted Pieces|12/28 OZ|cn
+122380|HORMEL|Pepperoni Bold 14 Slice Per Oz|2/5 LB|mt
+110329|HANDGA|Pick 4 In Bamboo Knotted|10/100 CT|ds
+110367|HANDGA|Pick Plastic 3.5 Black Tri Prism|1/2500 CT|ds
+123273|ELLINGT|Pickle Dill Sliced Hamburger 1/8 In|4/1 GAL|sc
+680093|SCHWAR|Pickle Dill Spear Kosher|1/2 GAL|dy
+430351|CHEF P|Pie Apple 10 Inch Lattice|6/38 OZ|bk
+430435|CHEF P|Pie Boston Cream 10 In|6/33 OZ|bk
+430975|SWT STRT|Pie Chocolate Peanut Butter Reese's 12 In|4/69 OZ|bk
+430455|CHEF P|Pie Coconut Cream 10 In|6/27 OZ|bk
+430153|CHEF P|Pie Key West Lime 10 In|6/37 OZ|bk
+430411|CHEF P|Pie Strawberry & Cream|4/38 OZ|bk
+600349|DOLE|Pineapple Chunk In Juice|6/#10 CAN|cn
+885059|ESSNTIAL|Polish Stainless Steel|4/32 OZ|cl
+136631|CRAKJAC|Popcorn Cracker Jack Original|28/3.13 OZ|dg
+544362|CAFE H|Pork Carnita Meat Cooked|6/5.34 LB|mt
+230512|CAFE H|Pork Carnitas Cooked Seasoned|2/5 LB|mt
+138528|ALWAYS|Pork Chop Center Cut Bone In|20/8 OZ|mt
+532427|PF NAT|Pork Loin Boneless Center Cut|4/7-9 LB|mt
+169151|PACKER|Potato Red B Size Us #1|1/50 LB|pr
+170044|MRKN/FC|Potato Russet 40 Ct Idaho|1/50 LB|pr
+174320|PACKER|Potato Sweet Jumbo|1/40 LB|pr
+170210|PACKER|Potato Whole Peeled|4/5 LB|pr
+651021|MONIN|Puree Peach|4/1 LTR|bv
+178228|INHARVS|Quinoa White|6/2 LB|dg
+025010|PACKER|Raspberry Us #1 California|12/6 OZ|pr
+554929|ADMIRAL|Red Fish Fillet 6-8 Oz Boneless Skinless|1/10 LB|sf
+674107|HEINZ|Relish Portion Sweet|200/9 GRM|sc
+654028|PRODUCE|Rice Jasmine|1/25 LB|dg
+772720|KELLOGG|Rice Krispie Treat|96/0.78 OZ|dg
+654202|PRODUCE|Rice Long Grain & Wild Seasoned|6/36 OZ|dg
+122771|GLDHRVS|Rice Parboiled Long Grain|1/25 LB|dg
+887078|ESSNTIAL|Rinse Aid Fast Dry|1/5 GAL|cl
+138118|DAVIDS|Roll Cinnamon Iced Baked|24/6 OZ|bk
+398681|ROTELLA|Roll Hoagie 6 In Sliced|36/2.52 OZ|bk
+769007|RONS|Salad Chicken Cranberry Pecan|2/5 LB|pr
+127025|RIVER R|Salad Mix Heritage Blend|3/1 LB|pr
+155251|RONS|Salad Potato Cajun|1/12 LB|pr
+138751|RESERS|Salad Potato Southern Mustard|3/8 LB|pr
+768063|GLDH/RO|Salad Sample Kit Non Protein|1/14 CT|pr
+182051|RONS|Salad Sample Kit Protein|1/5 CT|pr
+212884|STORM|Salmon Fillet 6 Oz Norwegian|1/10 LB|sf
+148002|GRANSAB|Salsa Fire Roasted RTU|6/#10 CAN|sc
+202806|GRANSAB|Salsa Verde Roasted|2/1 GAL|sc
+676026|MORTON|Salt Iodized Table|1/25 LB|dg
+183640|ELLINGT|Salt Sea Kosher Coarse|12/3 LB|dg
+885916|SSDC|Sanitizer Dish & Laundry|1/5 GAL|cl
+885915|SSDC|Sanitizer Redi-San RTU|6/1 QT|cl
+155102|1906|Sauce BBQ Classic Original|2/1 GAL|sc
+600060|OCEANSP|Sauce Cranberry Jellied|6/#10 CAN|cn
+797106|MINORS|Sauce Demi Glace Concentrate|6/13.6 OZ|sc
+173200|BELLACI|Sauce Marinara Chunky RTU|6/#10 CAN|sc
+674808|KRAFT|Sauce Portion Tartar Dipping Cup|200/0.75 OZ|sc
+660128|PIZZAIOL|Sauce Pizza Pizzaiolo|6/#10 CAN|sc
+660638|KIKKOM|Sauce Thai Style Chili|4/5 LB|sc
+122998|ELLINGT|Sauerkraut Shredded Fancy|6/#10 CAN|cn
+122998|ELLINGT|Sauerkraut Shredded Fancy|6/#10 CAN|cn
+223868|CAJUNPRI|Sausage Andouille Smoked Rope|1/10 LB|mt
+559957|CAJUNPRI|Sausage Andouille Smoked Rope|1/10 LB|mt
+147132|MASTERP|Sausage Italian Pork Topping|2/5 LB|mt
+541143|FONTANI|Sausage Italian Mild Rope|2/6 LB|mt
+104906|MILLERS|Sausage Link Blueberry & Maple|1/10 LB|mt
+540003|NATCHOI|Sausage Patty 1.5 Oz Cooked|107/1.5 OZ|mt
+888077|ESSNTIAL|Scrubber Stainless Steel Large|1/12 CT|cl
+774477|CAJMAGI|Seasoning Blackened Redfish|4/24 OZ|dg
+774469|MCORMI|Seasoning Jerk Caribbean|1/18 OZ|dg
+774493|MCORMI|Seasoning Montreal Steak|1/7 LB|dg
+102583|TAJIN|Seasoning Tajin Clasico|1/14 OZ|dg
+101922|MCORMI|Sesame Seed Hulled|1/16 OZ|dg
+918563|VOLLRAT|Shaker Dredge 10 Oz W/Handle|1/1 EA|ds
+199866|MRKN/RS|Shallot Peeled|4/5 LB|pr
+123540|PACKER|Shallots Unpeeled|1/5 LB|pr
+119565|KTH/VAL|Shortening Liquid Creamy|1/35 LB|dg
+115121|ADMIRAL|Shrimp Raw P&D 8-12 Ct|5/2 LB|sf
+115110|ADMIRAL|Shrimp Raw P&D White 21-25 Ct|5/2 LB|sf
+884047|GOLDMA|Skewer Wooden 4.5 In|1/500 CT|ds
+813045|BRITEVIS|Sleeve Coffee Brown Kraft|1/1200 CT|ds
+623006|MONIN|Smoothie Mix Mango|6/46 OZ|bv
+623008|MONIN|Smoothie Mix Strawberry|6/46 OZ|bv
+771801|CHEX|Snack Mix Chex Traditional|60/1.75 OZ|dg
+205906|FISHER|Snack Trail Mix Fruit & Nut|30/1.5 OZ|dg
+190678|Q TONIC|Soda Club Mixer|24/7.5 OZ|bv
+630832|SHASTA|Soda Ginger Ale|48/8 OZ|bv
+287001|VILLADO|Sorbet Blood Orange Sicilian|1/5 LTR|dy
+483540|CAMPBEL|Soup Broccoli Cheese|3/4 LB|fz
+483112|CAMPBEL|Soup Cheesy Chicken Tortilla|3/4 LB|fz
+483409|CAMPBEL|Soup Chicken Corn Chowder|3/4 LB|fz
+106469|CAMPBEL|Soup Lobster Bisque|4/4 LB|fz
+483454|CAMPBEL|Soup Minestrone|3/4 LB|fz
+483544|CAMPBEL|Soup Potato with Bacon|3/4 LB|fz
+483049|CAMPBEL|Soup Tomato Creamy Bisque|3/4 LB|fz
+121672|FRSH/KTH|Sour Cream Heavy|2/5 LB|dy
+105068|MRKN/RS|Spinach Baby|2/2 LB|pr
+195003|MRKN/RS|Spinach Triple Washed|4/2.5 LB|pr
+195003|MRKN/RS|Spinach Triple Washed|4/2.5 LB|pr
+200078|FRSH/KTH|Squash Yellow|1/5 LB|pr
+200100|FRSH/KTH|Squash Zucchini|1/5 LB|pr
+697100|ARGO|Starch Corn 1 Lb|24/1 LB|dg
+195335|DIAMON|Straw 7.75 In Jumbo Black|10/500 CT|ds
+220371|JOVIALS|Straw Black 5.25 In Stirrer|10/1000 CT|ds
+204111|MRKN/FC|Strawberry Plastic Clamshell|4/2 LB|pr
+780009|IMPERIAL|Sugar Brown Light 2 Lb|12/2 LB|dg
+780002|IMPERIAL|Sugar Granulated Extra Fine 25 Lb|1/25 LB|dg
+117880|ADMIRAL|Swai Fillet 5-7 Oz Raw IQF|1/15 LB|sf
+675001|KEITH|Sweetener Portion Sugar|1/2000 CT|dg
+787242|MONIN|Syrup Agave Nectar|4/1 LTR|bv
+304246|REAL|Syrup Black Cherry|6/16.5 OZ|bv
+787153|MONIN|Syrup Blackberry|4/33.8 OZ|bv
+129757|REAL|Syrup Blueberry|6/16.9 OZ|bv
+787556|MONIN|Syrup Caramel|4/1 LTR|bv
+787160|MONIN|Syrup Hazelnut|4/1 LTR|bv
+170890|ELLINGT|Syrup Portion Cup|100/1.5 OZ|sc
+212758|SMUCKE|Syrup Portion Pancake Cup|100/1.4 OZ|sc
+787084|MONIN|Syrup Peach|4/1 LTR|bv
+787154|MONIN|Syrup Raspberry|4/33.8 OZ|bv
+124791|MONIN|Syrup Salted Caramel|4/1 LTR|bv
+787155|MONIN|Syrup Strawberry|4/1 LTR|bv
+555865|MONIN|Syrup Toasted Coconut|4/1 LTR|bv
+787159|MONIN|Syrup Vanilla|4/1 LTR|bv
+787449|MONIN|Syrup Vanilla French|4/1 LTR|bv
+787168|MONIN|Syrup Vanilla Sugar Free|4/1 LTR|bv
+768600|STEAKHO|Tabouli Salad Mix|4/3 LB|dg
+640444|WALTRB|Tea Hot Assorted Pyramid Bag|6/18 CT|bv
+127165|JAYHAW|Test Strip Chlorine Sanitizer|1/6 CT|cl
+430008|TASTE IT|Tiramisu Scored Trays|4/4 LB|bk
+413554|SWT STRT|Tiramisu Unsliced|2/64 OZ|bk
+210025|MRKN/FC|Tomato 5x6 1 Layer|1/10 LB|pr
+211111|PACKER|Tomato Bulk Cafe|1/25 LB|pr
+145836|PACKER|Tomato Cherry Multicolor|6/2 LB|pr
+650422|ROLAND|Tomato Strips Sun Dried|2/2.5 LB|cn
+918758|VOLLRAT|Tong 16 Inch Utility Stainless|1/1 EA|ds
+884062|DISCO|Toothpick Frill 4 Inch|10/1000 CT|ds
+800464|GHIRADE|Topping Chocolate Dark Sauce|6/87.3 OZ|sc
+792055|LYONS|Topping Dessert Design Assorted|12/16 OZ|sc
+792088|LYONS|Topping Dessert Design Caramel|12/17 OZ|sc
+792090|LYONS|Topping Dessert Design Chocolate|12/16 OZ|sc
+391106|RICHS|Topping Dessert Whipped|12/16 OZ|dy
+699066|FRESHGM|Topping Salad Tortilla Strip|10/1 LB|dg
+157789|LABAND|Tortilla Corn Mini Taco 4.5 In|6/80 CT|bk
+015178|LABAND|Tortilla Flour 12 In Pressed|8/12 CT|bk
+108450|LABAND|Tortilla Spinach & Herb 12 In|6/12 CT|bk
+408776|MISSION|Tortilla Wrap Spinach Herb 12 In|6/12 CT|bk
+408816|MISSION|Tortilla Wrap Variety Pack|6/12 CT|bk
+198210|ESSNTIAL|Tray Food 2 Lb Red Plaid|4/250 CT|ds
+198212|ESSNTIAL|Tray Food 5 Lb Red Plaid|2/250 CT|ds
+108795|SCHWAB|Turkey Leg Smoked Cooked|1/30 LB|mt
+124087|ROASTW|Vegetable Blend Corn & Jalapeno|6/2.5 LB|fz
+174814|AVIETA|Waffle Sugar Pearl IW|52/1.94 OZ|bk
+109870|PURELIFE|Water Drinking Purified|35/16.9 OZ|bv
+134911|MINERAG|Water Mineragua Sparkling Glass|24/12.5 OZ|bv
+630087|SAN PELL|Water Sparkling|24/500 ML|bv
+185112|WHITERC|Water Tonic PET|24/10 OZ|bv
+283061|YOPLAIT|Yogurt Vanilla Parfait Pro Low Fat|6/4 LB|dy
+`;
+
+/* ---------- Classification ---------- */
+const ALIAS={PFP:'Peak Fresh Produce',GRP:'Good Roots Produce',NBD:"Nature's Best Dairy",WC:'West Creek',FM:'First Mark',CM:'Cobblestreet Market'};
+const CATS={pr:'Produce',mt:'Meat & Poultry',sf:'Seafood',dy:'Dairy, Cheese & Chilled',bk:'Bakery & Desserts',fz:'Frozen Prepared',cn:'Canned & Jarred',dg:'Dry Grocery & Spices',sc:'Sauces & Condiments',bv:'Beverages, Bar & Coffee',cl:'Chemicals & Cleaning',ds:'Disposables & Supplies'};
+const CAT_CLASS={pr:'perish',mt:'perish',sf:'perish',dy:'perish',bk:'perish',fz:'perish',cn:'nonperish',sc:'nonperish',dg:'dry',bv:'bar',cl:'nonfood',ds:'nonfood'};
+const CLASS_ORDER=['perish','nonperish','dry','bar','nonfood'];
+const CLASS_DEFAULTS={
+  perish:{name:'Perishables',room:'Walk-in cooler & freezer',freq:2,pct:40,rot:'FIFO: oldest in front. Label every case with received and use-by dates. Check dates at each count and pull anything past use-by. Raw meat and seafood on the bottom shelves.'},
+  nonperish:{name:'Non-Perishables',room:'Shelf-stable food storage',freq:14,pct:30,rot:'FIFO: new stock goes behind old. Check cans and jars for dents, bulges, rust or broken seals and pull them. Once opened, date it, move it to a lidded container and refrigerate.'},
+  dry:{name:'Dry Storage',room:'Dry storage room',freq:7,pct:30,rot:'FIFO: new stock goes behind old. Check best-by dates monthly. Keep cases at least 6 inches off the floor. Move opened bags into labeled, lidded bins.'},
+  bar:{name:'Bar Stock',room:'Bar & beverage storage',freq:7,pct:35,rot:'FIFO: rotate on every delivery. Date juices, purees and mixers when opened and refrigerate after opening.'},
+  nonfood:{name:'Non-Food Goods',room:'Chemical & paper storage',freq:30,pct:25,rot:'Use oldest first. Chemicals on the lowest shelf, away from food and never above food or disposables.'}
+};
+const VENDORS={P:'Performance Foodservice',K:'Ben E. Keith',O:'Other'};
+const VSHORT={P:'Performance',K:'Ben E. Keith',O:'Other'};
+/* Added vendors live in `vendors` (id -> {name, contact, phone, email, account, notes}); P and K docs hold contact details only */
+let vendors={};
+const vname=v=>v==='P'||v==='K'?VENDORS[v]:(vendors[v]&&vendors[v].name)||'Other';
+const vshort=v=>v==='P'||v==='K'?VSHORT[v]:(vendors[v]&&vendors[v].name)||'Other';
+const allVendors=()=>[['P',VENDORS.P],['K',VENDORS.K],...Object.entries(vendors).filter(([k,x])=>!['P','K','O'].includes(k)&&x.name).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([k,x])=>[k,x.name]),['O','Other']];
+/* Order schedule: vendors[v].days = weekday numbers (0 = Sun), .cutoff = "HH:MM", .lastOrdered = ISO time */
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const vDays=v=>(((vendors[v]||{}).days)||[]).slice().sort((a,b)=>a-b);
+function fmtTime(t){if(!t)return'';const[h,m]=t.split(':').map(Number);return((h%12)||12)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM')}
+function nextOrder(v){const d=vDays(v);if(!d.length)return null;const now=new Date(),c=(vendors[v]||{}).cutoff;for(let i=0;i<8;i++){const dt=new Date(now);dt.setDate(now.getDate()+i);if(!d.includes(dt.getDay()))continue;if(i===0&&c){const[h,m]=c.split(':').map(Number);if(now.getHours()*60+now.getMinutes()>h*60+m)continue}return{i,dt}}return null}
+const scheduleText=v=>{const d=vDays(v);return d.length?'Orders '+d.map(i=>DOW[i]).join(', ')+((vendors[v]||{}).cutoff?' by '+fmtTime(vendors[v].cutoff):''):''};
+const nextText=v=>{const n=nextOrder(v);return!n?'':n.i===0?'Order today':n.i===1?'Next order tomorrow':'Next order '+DOW[n.dt.getDay()]};
+function orderChip(v){const n=nextOrder(v);if(!n)return'';const c=(vendors[v]||{}).cutoff;return n.i===0?`<span class="chip orange">Order today${c?' by '+fmtTime(c):''}</span>`:`<span class="chip">${nextText(v)}</span>`}
+const lastOrderedText=v=>{const lo=(vendors[v]||{}).lastOrdered;return lo?'Last ordered '+ago(lo):''};
+function vendorContact(v){const x=vendors[v]||{};return[x.contact,x.phone,x.email,x.account?'Acct '+x.account:''].filter(Boolean).map(esc).join(' · ')}
+const COLS=24,ROWS=14;
+/* Starter layout, used only when no shelves exist yet (it can be moved, renamed or deleted) */
+const STARTER=[
+  ['perish','Cooler Shelf A',1,1,10,2],['perish','Cooler Shelf B',1,4,2,7],['perish','Cooler Shelf C',9,4,2,7],['perish','Freezer Shelf A',13,1,10,2],['perish','Freezer Shelf B',13,4,2,7],['perish','Freezer Shelf C',21,4,2,7],['perish','Reach-in Cooler',4,11,5,2],['perish','Ice Cream Freezer',16,11,4,2],
+  ['dry','Dry Shelf 1',1,1,10,2],['dry','Dry Shelf 2',13,1,10,2],['dry','Dry Shelf 3',1,5,2,7],['dry','Dry Shelf 4',21,5,2,7],['dry','Center Rack',7,6,10,2],['dry','Can Rack',7,10,4,2],
+  ['bar','Back Bar',1,1,14,2],['bar','Bar Cooler',17,1,6,3],['bar','Syrups & Mixers',1,5,2,7],['bar','Coffee Station',8,9,8,2],
+  ['nonfood','Chemical Shelf',1,1,8,2],['nonfood','Paper Goods 1',12,1,11,2],['nonfood','Paper Goods 2',12,5,11,2],['nonfood','Cups & Lids',1,6,2,6],
+  ['nonperish','Canned Goods 1',1,1,10,2],['nonperish','Canned Goods 2',13,1,10,2],['nonperish','Sauces & Condiments',1,5,2,7],['nonperish','Jarred & Pickled',21,5,2,7],['nonperish','#10 Can Rack',7,7,10,2]
+];
+
+/* ---------- State ---------- */
+let BASE=[],CATALOG=[],BYKEY={};
+let counts={},shelves={},customs={},settings={classes:{}},menu={};
+let mnVer=0,mnCache=null,mnCacheVer=-1;
+let mode='connecting',DB=null,readOnly=false;
+const UI={tab:'overview',zone:'perish',sel:null,editLayout:false,openRow:null,confirmDel:null,shelfAll:false,order:[]};
+const LS='aoap-fb-inventory-v1';
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n==null||isNaN(n)?'—':'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const qfmt=n=>n==null?'—':String(Math.round(n*100)/100);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const clean=o=>JSON.parse(JSON.stringify(o));
+function ago(iso){if(!iso)return'never';const m=(Date.now()-Date.parse(iso))/6e4;if(m<1)return'just now';if(m<60)return Math.round(m)+' min ago';const h=m/60;if(h<24)return Math.round(h)+' hr ago';const d=h/24;return d<14?Math.round(d)+' day'+(Math.round(d)===1?'':'s')+' ago':new Date(iso).toLocaleDateString()}
+
+function parseBase(){
+  const out=[];let cat='pr';
+  PFS_DATA.split('\n').forEach(l=>{l=l.trim();if(!l)return;if(l[0]==='#'){cat=l.slice(1);return}const f=l.split('|');out.push({key:'P-'+f[0],v:'P',id:f[0],brand:ALIAS[f[1]]||f[1],desc:f[2],pack:f[3],price:f[4]?+f[4]:null,cat:f[5]||cat})});
+  BEK_DATA.split('\n').forEach(l=>{l=l.trim();if(!l)return;const f=l.split('|');out.push({key:'K-'+f[0],v:'K',id:f[0],brand:f[1],desc:f[2],pack:f[3],price:null,cat:f[4]})});
+  const seen={};out.forEach(o=>{let k=o.key,n=2;while(seen[k])k=o.key+'-'+(n++);o.key=k;seen[k]=1});
+  BASE=out;BASEBY={};out.forEach(o=>BASEBY[o.key]=o);
+}
+/* Shared edits to vendor-sheet items: edits[key] holds only the fields that differ from the sheet */
+let edits={},BASEBY={};
+const EDIT_FIELDS=['desc','brand','id','pack','price','cat','v'];
+function rebuild(){
+  CATALOG=BASE.map(b=>edits[b.key]&&Object.keys(edits[b.key]).length?{...b,...edits[b.key],edited:true}:b).concat(Object.entries(customs).map(([k,c])=>({key:k,v:c.v||'O',id:c.id||'',brand:c.brand||'',desc:c.desc||'Untitled item',pack:c.pack||'',price:c.price!=null&&c.price!==''?+c.price:null,cat:c.cat||'dg',custom:true})));
+  BYKEY={};CATALOG.forEach(it=>{it.hay=(it.desc+' '+it.brand+' '+it.id+' '+it.pack+' '+vname(it.v)).toLowerCase();BYKEY[it.key]=it});
+  mnVer++;
+}
+/* ---------- Item logic ---------- */
+const rec=k=>counts[k]||{};
+const cfg=c=>({...CLASS_DEFAULTS[c],...((settings.classes||{})[c]||{})});
+const clsOf=it=>rec(it.key).cls||CAT_CLASS[it.cat]||'dry';
+const qtyOf=it=>typeof rec(it.key).qty==='number'?rec(it.key).qty:null;
+const manualPar=it=>{const p=rec(it.key).par;return typeof p==='number'&&p>0?p:null};
+const menuPar=it=>MN()[it.key]||null;
+const parOf=it=>{const a=manualPar(it),b=menuPar(it);if(a==null&&b==null)return null;return Math.max(a||0,b||0)};
+function parCell(it){const p=parOf(it);if(p==null)return'No par';const m=menuPar(it);return`Par <b>${qfmt(p)}</b>${m!=null&&m>=(manualPar(it)||0)?' · menu':''}<br>Order at ${qfmt(ropOf(it))}`}
+
+/* ---------- Menu math ---------- */
+/* Pack sizes like "6/5 Lb", "12/32 Oz", "10/100", "1/15 Dz" -> units per case and total ounces per case */
+const WUNIT={lb:16,lbs:16,oz:1,g:1/28.35,gm:1/28.35,grm:1/28.35,kil:35.274,kg:35.274,gal:128,qt:32,l:33.814,ltr:33.814,ml:0.033814};
+const CUNIT={cnt:1,ct:1,ea:1,pc:1,sl:1,dz:12,dzn:12,roll:1,box:1};
+function packInfo(pack){
+  const m=String(pack||'').trim().match(/^([\d.]+)\s*\/\s*(.*)$/);if(!m)return{each:null,oz:null};
+  const n=+m[1];let rest=m[2].trim();const ranged=/^[\d.]+\s*-\s*[\d.]+/.test(rest);rest=rest.replace(/^([\d.]+)\s*-\s*[\d.]+/,'$1');
+  const r=rest.match(/^(\d*\.?\d+)?\s*([A-Za-z]+)?/);const size=r&&r[1]?+r[1]:null,u=r&&r[2]?r[2].toLowerCase():'';
+  if(WUNIT[u]!=null)return{each:n,oz:n*(size??1)*WUNIT[u]};
+  if(CUNIT[u]!=null)return{each:n*(size??1)*CUNIT[u],oz:null};
+  if(!u&&size&&!ranged&&Number.isInteger(size)&&size>=10)return{each:n*size,oz:null};
+  return{each:n,oz:null};
+}
+const RUNITS={each:'each',oz:'oz',lb:'lb',gal:'gal',case:'case'};
+const RU={oz:1,lb:16,gal:128};
+function lineDpc(l){
+  if(+l.dpc>0)return{v:+l.dpc,auto:false};
+  const it=BYKEY[l.key],a=+l.amt;if(!it||!(a>0))return{v:null,auto:true};
+  if(l.unit==='case')return{v:1/a,auto:true};
+  const p=packInfo(it.pack);
+  if(l.unit==='each')return{v:p.each?p.each/a:null,auto:true};
+  return{v:p.oz&&RU[l.unit]?p.oz/(a*RU[l.unit]):null,auto:true};
+}
+const planCfg=()=>({days:7,buffer:15,...(settings.plan||{})});
+function MN(){
+  if(mnCacheVer===mnVer)return mnCache;
+  const pc=planCfg(),out={};
+  Object.values(menu).forEach(d=>{if(d.active===false)return;const plates=(+d.perWeek||0)*pc.days/7;if(!plates)return;(d.lines||[]).forEach(l=>{const v=lineDpc(l).v;if(v)out[l.key]=(out[l.key]||0)+plates/v})});
+  Object.keys(out).forEach(k=>out[k]=Math.ceil(out[k]*(1+pc.buffer/100)*2)/2);
+  mnCache=out;mnCacheVer=mnVer;return out;
+}
+function plateCost(d){let cost=0,priced=0;(d.lines||[]).forEach(l=>{const it=BYKEY[l.key],v=lineDpc(l).v;if(it&&it.price!=null&&v){cost+=it.price/v;priced++}});return{cost,priced,total:(d.lines||[]).length}}
+const fmtDpc=v=>v>=10?String(Math.round(v)):String(Math.round(v*10)/10);
+function ropOf(it){const r=rec(it.key);if(typeof r.rop==='number')return r.rop;const p=parOf(it);if(p==null)return null;return Math.round(p*cfg(clsOf(it)).pct/100*2)/2}
+const ropIsAuto=it=>typeof rec(it.key).rop!=='number';
+function statusOf(it){const p=parOf(it),q=qtyOf(it)??0;if(p==null)return q>0?'nopar':'none';if(q<=ropOf(it))return'order';if(q<p)return'low';return'ok'}
+function orderQty(it){const p=parOf(it);if(p==null)return 0;const q=qtyOf(it)??0;if(q>ropOf(it))return 0;return Math.max(0,Math.ceil(p-q))}
+function isTracked(it){const r=rec(it.key);return parOf(it)!=null||!!(r.loc&&shelves[r.loc])}
+function isDue(it){if(!isTracked(it))return false;const r=rec(it.key);if(!r.at)return true;return Date.now()-Date.parse(r.at)>cfg(clsOf(it)).freq*864e5-2*36e5}
+const inStock=it=>(qtyOf(it)??0)>0;
+const storeChip=it=>clsOf(it)!=='perish'?'':(/frozen|iqf|ice cream|popsicle|sorbet/i.test(it.desc)||it.cat==='fz'?'<span class="chip blue">Frozen</span>':'<span class="chip">Refrigerated</span>');
+function statusChip(it){const s=statusOf(it);if(s==='order')return`<span class="chip red">Order ${orderQty(it)}</span>`;if(s==='low')return'<span class="chip amber">Below par</span>';if(s==='ok')return'<span class="chip green">At par</span>';return''}
+function shelfName(id){return shelves[id]?shelves[id].name:''}
+function sortItems(list){return list.slice().sort((a,b)=>(inStock(b)-inStock(a))||CLASS_ORDER.indexOf(clsOf(a))-CLASS_ORDER.indexOf(clsOf(b))||a.desc.localeCompare(b.desc))}
+function value(it){const q=qtyOf(it);return it.price!=null&&q?it.price*q:0}
+
+/* ---------- Saving ---------- */
+const W={pending:{},inflight:{}},dirty=new Set();let localTimer=null;
+function saveLocalSoon(){clearTimeout(localTimer);localTimer=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify({counts,shelves,customs,settings,menu,vendors,edits}))}catch(e){}},250)}
+function persist(path,getData){
+  if(mode!=='shared'&&mode!=='m365'){saveLocalSoon();return}
+  if(mode==='m365')saveLocalSoon();
+  if(readOnly){toast('You have view-only access, so changes are not saved.');return}
+  clearTimeout(W.pending[path]);dirty.add(path);W.pending[path]=setTimeout(()=>flush(path,getData),450);
+}
+async function flush(path,getData){
+  if(W.inflight[path]){W.inflight[path]='again';return}
+  W.inflight[path]=true;delete W.pending[path];
+  try{const d=getData();if(d==null)await DB.doc(path).delete();else await DB.doc(path).set(clean(d))}catch(e){writeError(e);if(mode==='m365'&&!readOnly)setTimeout(()=>persist(path,getData),5000)}
+  const again=W.inflight[path]==='again';W.inflight[path]=false;
+  if(again)return flush(path,getData);
+  if(!W.pending[path])dirty.delete(path);
+}
+function writeError(e){
+  if(mode==='m365'){if(e&&e.status===403){readOnly=true;setSync('err','View only','Your Microsoft account can see this list but not change it. Ask IT for Edit access to the AOAP Operations Data list.')}else m365Fail(e);return}
+  const c=e&&e.code;
+  if(c==='invalid_argument'){readOnly=true;setSync('err','View only','Your access level can view counts but not change them.')}
+  else if(c==='quota_exceeded')toast('Storage is full. Delete unused custom items, then try again.');
+  else toast('A change did not save. Check your connection and try again.');
+}
+function setRec(key,patch){counts[key]={...rec(key),...patch};persist('counts/'+key,()=>counts[key]||null)}
+function setQty(key,q){
+  const r=rec(key);q=Math.max(0,Math.round((+q||0)*100)/100);
+  const fresh=!r.at||Date.now()-Date.parse(r.at)>15*6e4;
+  setRec(key,{qty:q,prev:fresh?(typeof r.qty==='number'?r.qty:null):(r.prev??null),at:new Date().toISOString()});
+  refreshItem(key);
+}
+function saveShelf(id){persist('shelves/'+id,()=>shelves[id]||null)}
+function saveSettings(){persist('meta/settings',()=>settings)}
+
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){counts=d.counts||{};shelves=d.shelves||{};customs=d.customs||{};settings=d.settings||{classes:{}};menu=d.menu||{};vendors=d.vendors||{};edits=d.edits||{}}}catch(e){}}
+
+/* ---------- Microsoft 365 sharing (hosted copy) ----------
+   Same setup as AOAP_Operations.html: each record is one row in the SharePoint list named in AOAP_M365,
+   with App = "fnb". Changes are pushed right after they are saved, and every open copy checks for
+   coworkers' changes every 3 seconds. */
+const M365_SCOPES=['Sites.ReadWrite.All'],MSAL_URL='https://cdn.jsdelivr.net/npm/@azure/msal-browser@2.39.0/lib/msal-browser.min.js';
+const cloud={state:'off',message:'',user:'',list:'',pca:null,account:null,listeners:[]};
+const m365Configured=()=>{const c=window.AOAP_M365;return!!(c&&c.clientId&&c.tenantId&&c.siteUrl)};
+function cloudSet(s,msg){cloud.state=s;cloud.message=msg||'';cloud.listeners.slice().forEach(fn=>{try{fn(s)}catch(e){}})}
+async function cloudToken(){
+  try{return(await cloud.pca.acquireTokenSilent({scopes:M365_SCOPES,account:cloud.account})).accessToken}
+  catch(e){if(window.msal&&e instanceof msal.InteractionRequiredAuthError)await cloud.pca.acquireTokenRedirect({scopes:M365_SCOPES,account:cloud.account});throw e}
+}
+async function graph(method,url,body,attempt=0){
+  const r=await fetch(/^https?:/.test(url)?url:'https://graph.microsoft.com/v1.0'+url,{method,headers:{Authorization:'Bearer '+await cloudToken(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if((r.status===429||r.status===503||r.status===504)&&attempt<4){await new Promise(res=>setTimeout(res,(Number(r.headers.get('Retry-After'))||2)*1000));return graph(method,url,body,attempt+1)}
+  if(!r.ok){let t='';try{t=(await r.json()).error.message}catch(e){}const err=new Error((t||r.statusText||'Request failed')+' ('+r.status+')');err.status=r.status;throw err}
+  return r.status===204?null:r.json();
+}
+async function cloudFindList(siteId){
+  const res=await graph('GET','/sites/'+siteId+'/lists?$select=id,displayName&$top=200');
+  const hit=(res.value||[]).find(l=>l.displayName===AOAP_M365.listName);if(hit)return hit.id;
+  const made=await graph('POST','/sites/'+siteId+'/lists',{displayName:AOAP_M365.listName,list:{template:'genericList'},columns:[{name:'App',text:{}},{name:'Coll',text:{}},{name:'RecId',text:{}},{name:'Body',text:{allowMultipleLines:true,textType:'plain',linesForEditing:6}}]});
+  return made.id;
+}
+function loadScript(src){return new Promise((ok,bad)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>bad(new Error('Could not load Microsoft sign-in. Check the internet connection.'));document.head.appendChild(s)})}
+async function cloudInit(){
+  if(location.protocol==='file:')return cloudSet('error','Live sharing only works from the web link IT set up, not from a copy of the file.');
+  cloudSet('connecting');
+  try{
+    if(!window.msal)await loadScript(MSAL_URL);
+    if(!cloud.pca){cloud.pca=new msal.PublicClientApplication({auth:{clientId:AOAP_M365.clientId,authority:'https://login.microsoftonline.com/'+AOAP_M365.tenantId,redirectUri:location.origin+location.pathname,navigateToLoginRequestUrl:false},cache:{cacheLocation:'localStorage'}})}
+    const res=await cloud.pca.handleRedirectPromise();
+    cloud.account=res&&res.account||cloud.pca.getAllAccounts()[0]||null;
+    if(!cloud.account)return cloudSet('signedout');
+    cloud.user=cloud.account.name||cloud.account.username||'';
+    const u=new URL(AOAP_M365.siteUrl),p=u.pathname.replace(/\/+$/,'');
+    const site=await graph('GET','/sites/'+u.hostname+(p?':'+p:''));
+    let listId;try{listId=await cloudFindList(site.id)}catch(e){throw new Error('Could not find or create the list "'+AOAP_M365.listName+'". Ask IT to create it (see the setup sheet). '+e.message)}
+    cloud.list='/sites/'+site.id+'/lists/'+listId;cloudSet('live');
+  }catch(e){cloudSet('error',e.message)}
+}
+function cloudSignIn(){if(cloud.pca)cloud.pca.loginRedirect({scopes:M365_SCOPES}).catch(e=>cloudSet('error','Sign-in failed: '+e.message));else cloudInit()}
+
+const APP='fnb',TOMB='{"_deleted":true}',M365_COLLS=['counts','shelves','items','edits','menu','vendors','meta'];
+const M365={ids:new Map(),times:new Map(),known:new Map(),delta:null,full:false,started:false,err:'',resolve:null};
+M365.ready=new Promise(r=>M365.resolve=r);
+let m365Active=0;const m365Waiting=[];
+async function m365Write(path,body){
+  await M365.ready;
+  if(m365Active>=4)await new Promise(r=>m365Waiting.push(r));
+  m365Active++;
+  try{
+    const i=path.indexOf('/'),coll=path.slice(0,i),recId=path.slice(i+1),id=M365.ids.get(path);
+    if(id)await graph('PATCH',cloud.list+'/items/'+id+'/fields',{Body:body});
+    else{const r=await graph('POST',cloud.list+'/items',{fields:{Title:APP+'|'+coll+'|'+recId,App:APP,Coll:coll,RecId:recId,Body:body}});M365.ids.set(path,r.id)}
+    M365.known.set(path,body);
+    if(M365.err){M365.err='';m365Status()}
+  }finally{m365Active--;const n=m365Waiting.shift();if(n)n()}
+}
+const M365DB={doc:p=>({set:d=>m365Write(p,JSON.stringify(d)),delete:()=>m365Write(p,TOMB)})};
+const m365Target=c=>({counts,shelves,items:customs,edits,menu,vendors})[c];
+function m365Apply(item,changed){
+  if(item.deleted)return;const f=item.fields;if(!f||f.App!==APP||!M365_COLLS.includes(f.Coll)||f.RecId==null)return;
+  const path=f.Coll+'/'+f.RecId,t=item.lastModifiedDateTime||'';
+  if(M365.ids.has(path)&&M365.ids.get(path)!==item.id&&(M365.times.get(path)||'')>t)return;   // duplicate row: newest wins
+  M365.ids.set(path,item.id);M365.times.set(path,t);
+  const body=f.Body||'';if(M365.known.get(path)===body)return;M365.known.set(path,body);
+  if(dirty.has(path))return;   // this device has an unsaved change to it
+  let r=null;if(body!==TOMB){try{r=JSON.parse(body)}catch(e){return}}
+  if(f.Coll==='meta'){if(f.RecId==='settings')settings=r?{classes:{},...r}:{classes:{}};changed.add('meta');return}
+  const T=m365Target(f.Coll);if(r)T[f.RecId]=r;else delete T[f.RecId];
+  changed.add(f.Coll);if(f.Coll==='counts')changed.add('c|'+f.RecId);
+}
+async function m365Pull(first){
+  const sel='$expand=fields($select=Title,App,Coll,RecId,Body)';
+  let url=M365.full?cloud.list+'/items?'+sel+'&$top=500':(M365.delta||cloud.list+'/items/delta?'+sel),items=[];
+  try{while(url){const res=await graph('GET',url);items=items.concat(res.value||[]);url=res['@odata.nextLink']||null;if(res['@odata.deltaLink'])M365.delta=res['@odata.deltaLink']}}
+  catch(e){if(!M365.full&&e.status===410){M365.delta=null;return m365Pull(first)}if(!M365.full&&[400,404,501].includes(e.status)){M365.full=true;return m365Pull(first)}throw e}
+  for(let n=0;n<items.length;n++){const it=items[n];if(!it.deleted&&!it.fields&&it.id){try{items[n]=await graph('GET',cloud.list+'/items/'+it.id+'?'+sel)}catch(e){}}}
+  const mine=items.some(it=>it.fields&&it.fields.App===APP&&it.fields.Body!==TOMB);
+  if(first){
+    const local=[['counts',counts],['shelves',shelves],['items',customs],['edits',edits],['menu',menu],['vendors',vendors]];
+    if(!mine&&local.some(([,T])=>Object.keys(T).length)){
+      /* The shared list has no F&B data yet: upload what this device already has */
+      local.forEach(([c,T])=>Object.keys(T).forEach(k=>persist(c+'/'+k,()=>m365Target(c)[k]||null)));persist('meta/settings',()=>settings);
+    }else{
+      /* The shared list is the source of truth; keep only changes this device hasn't saved yet */
+      local.forEach(([c,T])=>Object.keys(T).forEach(k=>{if(!dirty.has(c+'/'+k))delete T[k]}));
+      if(!dirty.has('meta/settings'))settings={classes:{}};
+    }
+  }
+  const changed=new Set();items.forEach(it=>m365Apply(it,changed));
+  if(!first&&!changed.size)return;
+  if(first||changed.has('items')||changed.has('edits')||changed.has('vendors'))rebuild();
+  mnVer++;fillVendorFilter();fillShelfFilter();saveLocalSoon();
+  if(first){renderAll();return}
+  changed.forEach(k=>{if(k.startsWith('c|'))refreshItem(k.slice(2))});
+  setSync('ok','Live · shared','Up to date as of '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})+'. Changes from every phone and iPad appear here on their own.');
+  remoteRefresh();
+}
+async function m365Loop(){try{await m365Pull(false);if(M365.err){M365.err='';m365Status()}}catch(e){m365Fail(e)}setTimeout(m365Loop,3000)}
+async function m365Start(){
+  if(M365.started)return;M365.started=true;setSync('warn','Connecting…','Loading shared counts from Microsoft 365.');
+  try{await m365Pull(true)}catch(e){m365Fail(e);M365.started=false;setTimeout(()=>{if(cloud.state==='live')m365Start()},5000);return}
+  M365.resolve();m365Status();setTimeout(m365Loop,3000);
+}
+function m365Fail(e){M365.err=e&&e.message||String(e);console.warn('AOAP sync:',e);setSync('err','Not syncing, retrying','Changes are saved on this device and will sync when the connection is back. '+M365.err)}
+function m365Status(){
+  const s=cloud.state;
+  if(s==='live'){if(!M365.started)m365Start();else if(!M365.err&&!readOnly)setSync('ok','Live · shared','Shared live through Microsoft 365'+(cloud.user?' as '+cloud.user:'')+'. Changes show up for everyone within seconds.')}
+  else if(s==='signedout')setSync('signin','Sign in to share','Tap “Sign in to share” and use your AOAP Microsoft account. Until then, changes save on this device only.');
+  else if(s==='connecting')setSync('warn','Connecting…','Signing in to Microsoft 365.');
+  else if(s==='error')setSync('err','Not connected',(cloud.message||'')+' Tap the pill to try signing in again.');
+}
+
+/* ---------- Sync ---------- */
+function setSync(kind,label,note){const c=$('#syncChip');c.className='chip sync-'+kind;c.innerHTML='<span class="dot"></span>'+esc(label);$('#syncNote').textContent=note||''}
+async function connect(){
+  let db=null;
+  try{if(window.claude&&typeof window.claude.use==='function')db=await window.claude.use('db')}catch(e){db=null}
+  if(!db){
+    loadLocal();
+    if(m365Configured()){
+      /* Hosted copy with Microsoft 365 settings filled in: show this device's last copy, then sign in and load the shared list */
+      mode='m365';DB=M365DB;rebuild();renderAll();cloud.listeners.push(m365Status);m365Status();cloudInit();return;
+    }
+    mode='local';
+    if(!Object.keys(shelves).length)STARTER.forEach((s,i)=>{shelves['s-'+s[0]+'-'+(i+1)]={zone:s[0],name:s[1],x:s[2],y:s[3],w:s[4],h:s[5]}});
+    setSync('warn','This device only','Counts are saved in this browser. Open the shared link to count from any device.');
+    rebuild();renderAll();return;
+  }
+  DB=db;mode='shared';
+  let first=false;const t=setTimeout(()=>{if(!first)setSync('warn','Still connecting','Counts can’t be reached yet. They’ll appear when the connection returns.')},10000);
+  const onErr=e=>{clearTimeout(t);if(e&&e.code==='revoked'){setSync('err','No access','')}else setSync('err','Disconnected','Reload the page to reconnect.')};
+  /* snapshot bodies are frozen all the way down, so take editable deep copies */
+  const merge=(snap,prefix,target)=>{const next={};snap.docs.forEach(d=>{next[d.id]=clean(d.data())});Object.keys(target).forEach(k=>{if(dirty.has(prefix+k))next[k]=target[k]});Object.keys(next).forEach(k=>{if(dirty.has(prefix+k)&&!target[k])delete next[k]});return next};
+  const changedKeys=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k]));
+  /* something changed in the shared store (usually another device): redraw whatever is on screen */
+  const remote=n=>{if(!n)return;if(first&&!readOnly)setSync('ok','Live · shared','Up to date as of '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})+'. Changes from every phone and iPad appear here on their own.');remoteRefresh()};
+  db.collection('counts').onSnapshot(snap=>{
+    const before=counts;counts=merge(snap,'counts/',counts);
+    if(!snap.metadata.fromCache&&!first){first=true;clearTimeout(t);if(!readOnly)setSync('ok','Live · shared','Every phone and iPad with this link sees the same counts.')}
+    const ch=changedKeys(before,counts);ch.forEach(refreshItem);remote(ch.length);
+  },onErr);
+  db.collection('shelves').onSnapshot(snap=>{const b=shelves;shelves=merge(snap,'shelves/',shelves);const n=changedKeys(b,shelves).length;if(n)fillShelfFilter();remote(n)},onErr);
+  db.collection('items').onSnapshot(snap=>{const b=customs;customs=merge(snap,'items/',customs);const n=changedKeys(b,customs).length;if(n)rebuild();remote(n)},onErr);
+  db.collection('edits').onSnapshot(snap=>{const b=edits;edits=merge(snap,'edits/',edits);const n=changedKeys(b,edits).length;if(n){rebuild();fillVendorFilter()}remote(n)},onErr);
+  db.doc('meta/settings').onSnapshot(s=>{if(dirty.has('meta/settings'))return;const b=JSON.stringify(settings);settings=s.exists?{classes:{},...clean(s.data())}:{classes:{}};const n=b!==JSON.stringify(settings);if(n)mnVer++;remote(n)},onErr);
+  db.collection('vendors').onSnapshot(snap=>{const b=vendors;vendors=merge(snap,'vendors/',vendors);const n=changedKeys(b,vendors).length;if(n){rebuild();fillVendorFilter()}remote(n)},onErr);
+  db.collection('menu').onSnapshot(snap=>{const b=menu;menu=merge(snap,'menu/',menu);const n=changedKeys(b,menu).length;if(n)mnVer++;remote(n)},onErr);
+  rebuild();renderAll();
+}
+/* Redraw the current view after a shared change. If someone is typing, dragging or has the add-item window open, wait until they finish so nothing they're entering is lost. */
+let pendingRemote=false;
+const typing=()=>{const a=document.activeElement;return!!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.type!=='checkbox')};
+function remoteRefresh(){if(drag||!$('#modal').hidden||typing()){pendingRemote=true;return}pendingRemote=false;renderCurrentView()}
+function renderCurrentView(){
+  const sh=$('#shSearch')?.value,ing=$('#ingSearch')?.value,y=window.scrollY;
+  if(UI.tab==='inventory')renderInvList();else if(UI.tab==='map'){renderZoneTabs();renderRoom();renderPanel()}else renderTab();
+  if(sh&&$('#shSearch')){$('#shSearch').value=sh;renderShelfResults()}
+  if(ing&&$('#ingSearch')){$('#ingSearch').value=ing;renderIngResults()}
+  window.scrollTo(0,y);
+}
+document.addEventListener('focusout',()=>{if(pendingRemote)setTimeout(()=>{if(pendingRemote)remoteRefresh()},250)});
+setInterval(()=>{if(pendingRemote)remoteRefresh()},2000);
+function softRender(){if(UI.tab==='overview')renderOverview();else if(UI.tab==='order')renderOrder();else if(UI.tab==='map'){renderZoneTabs();renderRoom()}}
+
+/* ---------- Rendering helpers ---------- */
+function stepper(it){const q=qtyOf(it);return`<div class="step"><button data-act="dec" data-key="${it.key}" aria-label="Subtract one">−</button><input inputmode="decimal" data-act="qty" data-key="${it.key}" data-qkey="${it.key}" value="${q==null?'':qfmt(q)}" placeholder="–" aria-label="Count for ${esc(it.desc)}"><button class="plus" data-act="inc" data-key="${it.key}" aria-label="Add one">+</button></div>`}
+function itemRow(it,opts={}){
+  const r=rec(it.key),p=parOf(it),rp=ropOf(it);
+  const meta=[esc(it.brand),esc(it.pack),vshort(it.v)+(it.id?' #'+esc(it.id):'')];
+  if(!opts.noShelf)meta.push(r.loc&&shelves[r.loc]?esc(shelves[r.loc].name):'<i>No shelf</i>');
+  if(it.price!=null)meta.push(money(it.price)+'/cs');
+  return`<div class="it${inStock(it)?'':' out'}${opts.noShelf?' onshelf':''}" data-row="${it.key}">
+    <button class="main" data-act="row" data-key="${it.key}"><span class="nm">${esc(it.desc)}</span><span class="meta">${meta.join(' · ')}</span><span class="meta" data-skey="${it.key}">${chipsFor(it)}</span></button>
+    <div class="par" data-pkey="${it.key}">${parCell(it)}</div>
+    ${stepper(it)}
+    ${opts.noShelf?`<button class="rm" data-act="rm-from-shelf" data-key="${it.key}" aria-label="Remove ${esc(it.desc)} from this shelf" title="Remove from shelf">×</button>`:''}
+    ${UI.openRow===it.key?editorFor(it,opts):''}
+  </div>`;
+}
+function chipsFor(it){return`${statusChip(it)}${storeChip(it)}<span class="chip">${esc(cfg(clsOf(it)).name)}</span>${isDue(it)?'<span class="chip orange">Count due</span>':''}${rec(it.key).at?`<span class="chip">Counted ${ago(rec(it.key).at)}</span>`:''}`}
+function shelfOptions(sel){let h='<option value="">No shelf</option>';CLASS_ORDER.forEach(z=>{const list=Object.entries(shelves).filter(([,s])=>s.zone===z).sort((a,b)=>a[1].name.localeCompare(b[1].name));if(list.length)h+=`<optgroup label="${esc(cfg(z).name)}">`+list.map(([id,s])=>`<option value="${id}"${id===sel?' selected':''}>${esc(s.name)}</option>`).join('')+'</optgroup>'});return h}
+function editorFor(it,opts={}){
+  const r=rec(it.key),cls=clsOf(it),auto=Math.round((parOf(it)||0)*cfg(cls).pct/100*2)/2;
+  return`<div class="editor">
+    <label for="ed-loc-${it.key}">Shelf<select id="ed-loc-${it.key}" data-act="loc" data-key="${it.key}">${shelfOptions(r.loc)}</select></label>
+    <label for="ed-par-${it.key}">Par level (cases)<input id="ed-par-${it.key}" inputmode="decimal" data-act="par" data-key="${it.key}" value="${manualPar(it)??''}" placeholder="${menuPar(it)!=null?'Menu: '+qfmt(menuPar(it)):'e.g. 4'}"></label>
+    <label for="ed-rop-${it.key}">Reorder point<input id="ed-rop-${it.key}" inputmode="decimal" data-act="rop" data-key="${it.key}" value="${ropIsAuto(it)?'':r.rop}" placeholder="${parOf(it)!=null?'Auto: '+qfmt(auto):'Set a par first'}"></label>
+    <label for="ed-cls-${it.key}">Storage area<select id="ed-cls-${it.key}" data-act="cls" data-key="${it.key}">${CLASS_ORDER.map(c=>`<option value="${c}"${c===cls?' selected':''}>${esc(cfg(c).name)}</option>`).join('')}</select></label>
+    <label for="ed-price-${it.key}">Case price ($)<input id="ed-price-${it.key}" inputmode="decimal" data-act="it-price" data-key="${it.key}" value="${it.price??''}" placeholder="No price yet"></label>
+    <label for="ed-pack-${it.key}">Pack / size (amount per case)<input id="ed-pack-${it.key}" data-act="it-pack" data-key="${it.key}" value="${esc(it.pack)}" placeholder="e.g. 6/5 Lb"></label>
+    <p class="note full" style="margin:0"><b>Rotation:</b> ${esc(cfg(cls).rot)} ${r.prev!=null&&r.at?`<br><b>Last change:</b> ${qfmt(r.prev)} → ${qfmt(r.qty)} (${ago(r.at)}).`:''} Leave reorder point blank to use the automatic ${cfg(cls).pct}% of par.${menuPar(it)!=null?`<br><b>Menu:</b> the menu needs ${qfmt(menuPar(it))} cases to cover ${planCfg().days} days. Par uses the larger of this and any par you type.`:''}</p>
+    ${opts.noShelf&&r.loc?`<div class="full"><button class="small danger" data-act="rm-from-shelf" data-key="${it.key}">Remove from this shelf</button></div>`:''}
+    ${it.custom?(UI.confirmDel===it.key?`<div class="confirm full">Delete this item and its count? <button class="small danger" data-act="del-item-yes" data-key="${it.key}">Delete</button><button class="small" data-act="cancel">Cancel</button></div>`:`<div class="full row"><button class="small" data-act="edit-item" data-key="${it.key}">Edit item details</button><button class="small danger" data-act="del-item" data-key="${it.key}">Delete added item</button></div>`):`<div class="full row"><button class="small" data-act="edit-item" data-key="${it.key}">Edit item details</button>${it.edited?'<span class="chip orange">Changed from vendor sheet</span>':''}</div>`}
+  </div>`;
+}
+function refreshItem(key){
+  const it=BYKEY[key];if(!it)return;
+  document.querySelectorAll(`[data-qkey="${CSS.escape(key)}"]`).forEach(el=>{if(el!==document.activeElement){const q=qtyOf(it);el.value=q==null?'':qfmt(q)}});
+  document.querySelectorAll(`[data-skey="${CSS.escape(key)}"]`).forEach(el=>el.innerHTML=chipsFor(it));
+  document.querySelectorAll(`[data-pkey="${CSS.escape(key)}"]`).forEach(el=>el.innerHTML=parCell(it));
+  document.querySelectorAll(`[data-row="${CSS.escape(key)}"]`).forEach(el=>el.classList.toggle('out',!inStock(it)));
+  if(UI.tab==='map')renderRoom();
+}
+
+/* ---------- Tabs ---------- */
+const TITLES={overview:'F&B overview',map:'Storage map',inventory:'Inventory',menu:'Menu planning',order:'Order list',settings:'Rules & export'};
+function setTab(t){UI.tab=t;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('show',s.id===t));$('#pageTitle').textContent=TITLES[t];renderTab();window.scrollTo({top:0})}
+function renderTab(){({overview:renderOverview,map:renderMap,inventory:renderInventory,menu:renderMenu,order:renderOrder,settings:renderSettings})[UI.tab]()}
+
+/* Menu planning */
+const menuFocused=()=>{const a=document.activeElement;return!!(a&&a.closest&&a.closest('#menu')&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))};
+const dishSorted=()=>Object.entries(menu).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||''));
+function saveDish(id){mnVer++;persist('menu/'+id,()=>menu[id]||null)}
+function renderMenu(){
+  const pc=planCfg();if(UI.dish&&!menu[UI.dish])UI.dish=null;
+  $('#menu').innerHTML=`
+  <div class="panel"><div class="panel-head"><h2>Planning period</h2></div>
+    <div class="row" style="align-items:flex-end;gap:14px">
+      <label for="plDays">Keep enough on hand for (days)<input id="plDays" inputmode="numeric" data-act="plan-days" value="${pc.days}" style="width:150px"></label>
+      <div class="seg" style="padding-bottom:2px">${[[7,'1 week'],[14,'2 weeks'],[30,'1 month']].map(([d,l])=>`<button class="${+pc.days===d?'on':''}" data-act="plan-preset" data-days="${d}">${l}</button>`).join('')}</div>
+      <label for="plBuf">Safety buffer %<input id="plBuf" inputmode="numeric" data-act="plan-buf" value="${pc.buffer}" style="width:120px"></label>
+    </div>
+    <p class="note" style="margin:14px 0 0">The chef lists each dish’s ingredients and how many plates sell in a week. The tool works out how many cases of each ingredient cover <b>${pc.days} days</b> of sales plus a <b>${pc.buffer}%</b> buffer, and uses that as the ingredient’s par. If an item also has a par typed on it, the larger number wins. Order suggestions update on their own.</p>
+  </div>
+  <div class="menulayout">
+    <div class="panel"><div class="panel-head"><h2>Menu items</h2><button class="small primary right" data-act="dish-new">+ New item</button></div><div class="dishes" id="dishList">${dishListHtml()}</div></div>
+    <div class="panel" id="dishPanel">${dishPanelHtml()}</div>
+  </div>
+  <div class="panel" id="menuNeeds">${menuNeedsHtml()}</div>`;
+  renderIngResults();
+}
+function dishListHtml(){const ds=dishSorted();return ds.length?ds.map(([id,d])=>{const pcst=plateCost(d);return`<button class="dish${id===UI.dish?' sel':''}" data-act="dish" data-id="${id}"><span class="t"><b>${esc(d.name||'Untitled')}</b><small>${(d.lines||[]).length} ingredients · ${+d.perWeek||0} per week${d.active===false?' · paused':''}</small></span><span class="mono">${pcst.priced?money(pcst.cost):''}</span></button>`}).join(''):'<p class="empty">No menu items yet. Tap <b>+ New item</b> to add the first dish, such as “Cheeseburger”.</p>'}
+function ingRow(l,i){
+  const it=BYKEY[l.key],r=lineDpc(l),id=UI.dish+'-'+i;
+  return`<div class="ing">
+    <div class="t"><b>${it?esc(it.desc):'Item no longer in the catalog'}</b><small>${it?esc(it.pack)+' · '+vshort(it.v)+(it.id?' #'+esc(it.id):''):''}</small></div>
+    <label for="ia-${id}">Per plate<input id="ia-${id}" inputmode="decimal" data-act="ing-amt" data-i="${i}" value="${l.amt??''}"></label>
+    <label for="iu-${id}">Unit<select id="iu-${id}" data-act="ing-unit" data-i="${i}">${Object.entries(RUNITS).map(([k,n])=>`<option value="${k}"${(l.unit||'each')===k?' selected':''}>${n}</option>`).join('')}</select></label>
+    <label for="id-${id}">Plates per case<input id="id-${id}" inputmode="decimal" data-act="ing-dpc" data-i="${i}" value="${+l.dpc>0?l.dpc:''}" placeholder="${r.auto&&r.v?'Auto: '+fmtDpc(r.v):'Type it'}"></label>
+    <button class="rm" data-act="ing-rm" data-i="${i}" aria-label="Remove ingredient" title="Remove ingredient">×</button>
+    <div class="ingnote${r.v?'':' bad'}" data-ingnote="${i}">${ingNote(l)}</div>
+  </div>`;
+}
+function ingNote(l){const it=BYKEY[l.key],r=lineDpc(l);if(!it)return'';if(!r.v)return+l.amt>0?`Can’t work out plates per case from the pack size (${esc(it.pack)}) in ${RUNITS[l.unit||'each']}. Type plates per case, or pick another unit.`:'Enter how much goes on one plate.';return`1 case makes about ${fmtDpc(r.v)} plates${it.price!=null?' · '+money(it.price/r.v)+' per plate':''}${r.auto?'':' (your number)'}`}
+function dishSumHtml(d){if(!d)return'';const pc=planCfg(),c=plateCost(d),plates=(+d.perWeek||0)*pc.days/7;return`<b>Plate cost:</b> ${c.priced?money(c.cost):'—'}${c.total&&c.priced<c.total?` (${c.priced} of ${c.total} ingredients priced; Ben E. Keith items have no price)`:''}<br><b>Planning:</b> ${d.active===false?'Paused, so it doesn’t count toward pars.':`${Math.round(plates*10)/10} plates over ${pc.days} days.`}`}
+function dishPanelHtml(){
+  const d=menu[UI.dish];
+  if(!d)return`<div class="panel-head"><h2>Pick a menu item</h2></div><p class="note">Choose a dish on the left or add a new one. For each dish, add every ingredient and how much goes on one plate. Use “each” for pieces (one patty, one bun), or ounces, pounds or gallons. If the tool can’t convert from the pack size, type how many plates one case makes.</p>`;
+  return`<div class="panel-head"><h2>Edit menu item</h2>${d.active===false?'<span class="chip">Paused</span>':'<span class="chip green">Active</span>'}</div>
+  <div class="dishfields">
+    <label for="dName">Dish name<input id="dName" data-act="dish-name" value="${esc(d.name||'')}"></label>
+    <label for="dWeek">Plates sold per week<input id="dWeek" inputmode="numeric" data-act="dish-week" value="${d.perWeek||''}" placeholder="e.g. 200"></label>
+    <label class="check" for="dActive"><input type="checkbox" id="dActive" data-act="dish-active"${d.active===false?'':' checked'}> On the menu</label>
+  </div>
+  <h3 style="margin:22px 0 4px;font-size:15px">Ingredients</h3>
+  <div id="ingList">${(d.lines||[]).length?(d.lines||[]).map(ingRow).join(''):'<p class="sub" style="margin:8px 0">No ingredients yet. Search below to add them.</p>'}</div>
+  <label for="ingSearch" style="margin-top:16px">Add an ingredient<input id="ingSearch" data-act="ingsearch" placeholder="Search the catalog, e.g. patty"></label>
+  <div class="results" id="ingResults"></div>
+  <div class="addline">Not in the catalog?<button class="small" data-act="add-item" data-ctx="dish">+ Add a new item as an ingredient</button></div>
+  <div class="rule" id="dishSum" style="margin-top:16px">${dishSumHtml(d)}</div>
+  ${UI.confirmDish?`<div class="confirm">Delete this menu item? Ingredient pars will drop back. <button class="small danger" data-act="dish-del-yes">Delete</button><button class="small" data-act="cancel">Cancel</button></div>`:'<button class="small danger" data-act="dish-del">Delete menu item</button>'}`;
+}
+function renderIngResults(){
+  const box=$('#ingResults');if(!box)return;const q=($('#ingSearch')?.value||'').toLowerCase().trim();
+  if(!q){box.innerHTML='';return}
+  const have=new Set((menu[UI.dish]?.lines||[]).map(l=>l.key)),toks=q.split(/\s+/);
+  const res=CATALOG.filter(it=>!have.has(it.key)&&toks.every(t=>it.hay.includes(t))).slice(0,25);
+  box.innerHTML=res.length?res.map(it=>`<div class="res"><span class="t"><b>${esc(it.desc)}</b><small>${esc(it.brand)} · ${esc(it.pack)} · ${vshort(it.v)}${it.price!=null?' · '+money(it.price)+'/cs':''}</small></span><button class="small primary" data-act="ing-add" data-key="${it.key}">Add</button></div>`).join(''):'<p class="sub">No matches. Use “Add a new item” below to create it.</p>';
+}
+function menuNeedsHtml(){
+  const need=MN(),pc=planCfg(),keys=Object.keys(need);
+  const usedIn=k=>Object.values(menu).filter(d=>d.active!==false&&(d.lines||[]).some(l=>l.key===k)).map(d=>d.name||'Untitled');
+  const rows=keys.map(k=>BYKEY[k]).filter(Boolean).map(it=>({it,need:need[it.key],have:qtyOf(it)??0})).sort((a,b)=>(b.need-b.have)-(a.need-a.have));
+  return`<div class="panel-head"><h2>What the menu needs</h2><span class="chip">${pc.days} days + ${pc.buffer}% buffer</span></div>
+  ${rows.length?`<div class="scroll"><table><thead><tr><th>Ingredient</th><th>Used in</th><th class="num">Need on hand</th><th class="num">On hand</th><th class="num">Status</th></tr></thead><tbody>${rows.map(r=>{const short=Math.max(0,Math.ceil((r.need-r.have)*2)/2);return`<tr><td><b>${esc(r.it.desc)}</b><small>${esc(r.it.pack)} · ${vshort(r.it.v)}</small></td><td>${esc(usedIn(r.it.key).join(', '))}</td><td class="num">${qfmt(r.need)} cs</td><td class="num">${qfmt(r.have)}</td><td class="num">${short?`<span class="chip red">Short ${qfmt(short)}</span>`:'<span class="chip green">Covered</span>'}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">Once a dish has ingredients and plates per week, this table shows how much of each ingredient to keep on hand.</p>'}`;
+}
+function refreshMenuParts(){const l=$('#dishList');if(l)l.innerHTML=dishListHtml();const n=$('#menuNeeds');if(n)n.innerHTML=menuNeedsHtml();const s=$('#dishSum');if(s)s.innerHTML=dishSumHtml(menu[UI.dish])}
+function refreshIng(i){const d=menu[UI.dish];if(!d)return;const l=d.lines[i],r=lineDpc(l);const p=document.querySelector(`[data-act="ing-dpc"][data-i="${i}"]`);if(p)p.placeholder=r.auto&&r.v?'Auto: '+fmtDpc(r.v):'Type it';const n=document.querySelector(`[data-ingnote="${i}"]`);if(n){n.innerHTML=ingNote(l);n.classList.toggle('bad',!r.v)}}
+function renderAll(){fillFilters();renderTab()}
+
+function renderOverview(){
+  const onHand=CATALOG.filter(inStock),orders=CATALOG.filter(it=>orderQty(it)>0),due=CATALOG.filter(isDue),tracked=CATALOG.filter(isTracked);
+  const val=CATALOG.reduce((s,it)=>s+value(it),0),orderVal=orders.reduce((s,it)=>s+(it.price||0)*orderQty(it),0);
+  const recent=CATALOG.filter(it=>rec(it.key).at).sort((a,b)=>rec(b.key).at.localeCompare(rec(a.key).at)).slice(0,8);
+  const shelfDue=Object.entries(shelves).map(([id,s])=>({id,s,items:CATALOG.filter(it=>rec(it.key).loc===id)})).map(o=>({...o,due:o.items.filter(isDue).length,ord:o.items.filter(it=>orderQty(it)>0).length})).filter(o=>o.due||o.ord).sort((a,b)=>b.ord-a.ord||b.due-a.due).slice(0,8);
+  $('#overview').innerHTML=`
+  <div class="stats">
+    <button class="stat" data-tab="inventory" data-show="instock"><div class="k">In stock</div><strong>${onHand.length}</strong><small>of ${CATALOG.length} catalog items</small></button>
+    <button class="stat accent" data-tab="order"><div class="k">Need to order</div><strong>${orders.length}</strong><small>${orderVal?'≈ '+money(orderVal)+' (Performance prices)':'At or below reorder point'}</small></button>
+    <button class="stat" data-tab="inventory" data-show="due"><div class="k">Counts due</div><strong>${due.length}</strong><small>${tracked.length} items on shelves or with a par</small></button>
+    <div class="stat"><div class="k">Value on hand</div><strong>${val?money(val).replace(/\.\d\d$/,''):'—'}</strong><small>Performance items only. Keith has no prices.</small></div>
+  </div>
+  <div class="layout">
+    <div class="panel"><div class="panel-head"><h2>Order now</h2><button class="ghost right" data-tab="order">Full order list →</button></div>${(()=>{const t=allVendors().filter(([k])=>(nextOrder(k)||{}).i===0);return t.length?`<div class="rule"><b>Order today:</b> ${t.map(([k,n])=>`${esc(n)} (${(c=>c+' item'+(c===1?'':'s'))(orders.filter(i=>i.v===k).length)} to order${(vendors[k]||{}).cutoff?', by '+fmtTime(vendors[k].cutoff):''}${(vendors[k]||{}).lastOrdered&&new Date(vendors[k].lastOrdered).toDateString()===new Date().toDateString()?', already ordered':''})`).join(' · ')}</div>`:''})()}
+      <ul class="list">${orders.length?orders.sort((a,b)=>orderQty(b)-orderQty(a)).slice(0,8).map(it=>`<li><span class="t"><b>${esc(it.desc)}</b><small>${vshort(it.v)} · on hand ${qfmt(qtyOf(it)??0)} · par ${qfmt(parOf(it))}</small></span><span class="chip red">Order ${orderQty(it)}</span></li>`).join(''):`<li class="empty" style="justify-content:center">${tracked.some(it=>parOf(it)!=null)?'Everything with a par level is above its reorder point.':'Set par levels on items (tap an item name) and order suggestions appear here.'}</li>`}</ul></div>
+    <div class="panel"><div class="panel-head"><h2>Counting schedule</h2><button class="ghost right" data-tab="settings">Edit rules →</button></div>
+      <div class="scroll"><table><thead><tr><th>Area</th><th>Count every</th><th class="num">Due</th><th class="num">Tracked</th></tr></thead><tbody>${CLASS_ORDER.map(c=>{const tr=tracked.filter(it=>clsOf(it)===c),d=tr.filter(isDue).length,f=cfg(c).freq;return`<tr><td><b>${esc(cfg(c).name)}</b><small>${esc(cfg(c).room)}</small></td><td>${f===1?'Daily':f===7?'Weekly':f===30?'Monthly':f+' days'}</td><td class="num">${d?`<span class="chip orange">${d}</span>`:'<span class="chip green">0</span>'}</td><td class="num">${tr.length}</td></tr>`}).join('')}</tbody></table></div></div>
+    <div class="panel"><div class="panel-head"><h2>Shelves needing attention</h2><button class="ghost right" data-tab="map">Storage map →</button></div>
+      <ul class="list">${shelfDue.length?shelfDue.map(o=>`<li><span class="t"><b>${esc(o.s.name)}</b><small>${esc(cfg(o.s.zone).name)} · ${o.items.length} items</small></span><span class="row">${o.ord?`<span class="chip red">${o.ord} to order</span>`:''}${o.due?`<span class="chip orange">${o.due} due</span>`:''}<button class="small" data-act="goto-shelf" data-id="${o.id}">Open</button></span></li>`).join(''):'<li class="empty" style="justify-content:center">No shelves are due. Shelves show up here when a count is due or items need ordering.</li>'}</ul></div>
+    <div class="panel"><div class="panel-head"><h2>Recently counted</h2></div>
+      <ul class="list">${recent.length?recent.map(it=>{const r=rec(it.key);return`<li><span class="t"><b>${esc(it.desc)}</b><small>${esc(shelfName(r.loc)||'No shelf')} · ${ago(r.at)}</small></span><span class="num mono">${r.prev!=null?qfmt(r.prev)+' → ':''}<b>${qfmt(r.qty)}</b></span></li>`}).join(''):'<li class="empty" style="justify-content:center">Nothing counted yet. Open the storage map, tap a shelf, and start adding counts.</li>'}</ul></div>
+  </div>`;
+}
+
+/* Map */
+function renderMap(){renderZoneTabs();renderRoom();renderPanel();$('#editBtn').textContent=UI.editLayout?'Done editing':'Edit layout';$('#editBtn').classList.toggle('dark',UI.editLayout);$('#addShelfBtn').hidden=!UI.editLayout;
+  $('#mapNote').innerHTML=UI.editLayout?'<b>Editing layout.</b> Drag a shelf to move it and drag its orange corner to resize. Tap a shelf to rename it or move it to another area.':`<b>${esc(cfg(UI.zone).room)}.</b> Tap a shelf to see what’s on it and update counts. Use <b>Edit layout</b> to make the map match the room.`}
+function renderZoneTabs(){$('#zoneTabs').innerHTML=CLASS_ORDER.map(z=>{const n=Object.values(shelves).filter(s=>s.zone===z).length;return`<button class="${z===UI.zone?'on':''}" data-act="zone" data-zone="${z}">${esc(cfg(z).name)}<span class="n">${n}</span></button>`}).join('')}
+function shelfStats(id){const items=CATALOG.filter(it=>rec(it.key).loc===id);return{items,ord:items.filter(it=>orderQty(it)>0).length,due:items.filter(isDue).length}}
+function place(el,s){el.style.left=(s.x/COLS*100)+'%';el.style.top=(s.y/ROWS*100)+'%';el.style.width=(s.w/COLS*100)+'%';el.style.height=(s.h/ROWS*100)+'%'}
+function renderRoom(){
+  const room=$('#room');room.classList.toggle('editing',UI.editLayout);
+  const list=Object.entries(shelves).filter(([,s])=>s.zone===UI.zone);
+  room.innerHTML=list.map(([id,s])=>{const st=shelfStats(id);return`<div class="shelf${UI.sel===id?' sel':''}${st.ord?' alert':st.due?' warn':''}" data-act="shelf" data-id="${id}" role="button" tabindex="0" style="left:${s.x/COLS*100}%;top:${s.y/ROWS*100}%;width:${s.w/COLS*100}%;height:${s.h/ROWS*100}%"><b>${esc(s.name)}</b><span class="c">${st.items.length} item${st.items.length===1?'':'s'}${st.due?' · '+st.due+' due':''}</span>${st.ord?`<span class="badge">${st.ord}</span>`:''}<span class="grip"></span></div>`}).join('')+'<div class="door"></div><div class="doorlbl">Door</div>'+(list.length?'':`<div class="empty" style="position:absolute;inset:0;display:grid;place-items:center"><div>No shelves in ${esc(cfg(UI.zone).name)} yet.<br><button class="small primary" style="margin-top:10px" data-act="${Object.keys(shelves).length?'add-shelf':'starter'}">${Object.keys(shelves).length?'+ Add a shelf':'Add starter layout'}</button></div></div>`);
+}
+function renderPanelHead(){const h=$('#shelfPanel h2');if(h&&UI.sel&&shelves[UI.sel]&&!UI.editLayout)h.textContent=shelves[UI.sel].name}
+function renderPanel(){
+  const p=$('#shelfPanel'),s=shelves[UI.sel];
+  if(!s){p.innerHTML=`<div class="panel-head"><h2>${UI.editLayout?'Edit layout':'Pick a shelf'}</h2></div><p class="note">${UI.editLayout?'Drag shelves on the map to match the room, or add a new one. Tap a shelf to rename or delete it.':'Tap any shelf on the map to see its items, count them, and add more items to it.'}</p><div class="rule"><b>${esc(cfg(UI.zone).name)} rotation:</b> ${esc(cfg(UI.zone).rot)}</div>`;return}
+  if(UI.editLayout){
+    p.innerHTML=`<div class="panel-head"><h2>Edit shelf</h2></div>
+    <div style="display:grid;gap:12px">
+      <label for="shName">Shelf name<input id="shName" data-act="sh-name" value="${esc(s.name)}"></label>
+      <label for="shZone">Storage area<select id="shZone" data-act="sh-zone">${CLASS_ORDER.map(z=>`<option value="${z}"${z===s.zone?' selected':''}>${esc(cfg(z).name)}</option>`).join('')}</select></label>
+      <p class="note" style="margin:0">Size: ${s.w} × ${s.h} squares. ${shelfStats(UI.sel).items.length} items assigned.</p>
+      ${UI.confirmDel===UI.sel?`<div class="confirm">Delete this shelf? Its items stay in inventory with no shelf. <button class="small danger" data-act="del-shelf-yes">Delete</button><button class="small" data-act="cancel">Cancel</button></div>`:`<div><button class="small danger" data-act="del-shelf">Delete shelf</button></div>`}
+    </div>`;return;
+  }
+  const st=shelfStats(UI.sel),items=sortItems(st.items);
+  const last=st.items.filter(it=>rec(it.key).at).map(it=>rec(it.key).at).sort()[0];
+  p.innerHTML=`<div class="panel-head"><h2>${esc(s.name)}</h2><span class="chip">${esc(cfg(s.zone).name)}</span><div class="right row"><button class="small" data-act="next-shelf">Next shelf →</button></div></div>
+  <div class="rule"><b>Rotation:</b> ${esc(cfg(s.zone).rot)}<br><b>Count every ${cfg(s.zone).freq===1?'day':cfg(s.zone).freq+' days'}.</b> ${st.items.length?`Oldest count on this shelf: ${ago(last)}.`:''}</div>
+  ${items.length?`<div class="row" style="margin-bottom:6px"><span class="sub">${items.length} items · ${st.ord} to order · ${st.due} due</span><button class="small right" data-act="confirm-shelf">Mark shelf counted</button></div><div class="items">${items.map(it=>itemRow(it,{noShelf:true})).join('')}</div>`:'<p class="empty">No items on this shelf yet. Search below to add what’s physically on it.</p>'}
+  <h3 style="margin:22px 0 8px;font-size:15px">Add items to this shelf</h3>
+  <label for="shSearch" class="sr">Search catalog<input id="shSearch" data-act="shelfsearch" placeholder="Type a few letters, e.g. ketchup"></label>
+  <label style="flex-direction:row;align-items:center;gap:8px;margin-top:8px;font-weight:500"><input type="checkbox" id="shAll" data-act="shelfall" style="width:auto"${UI.shelfAll?' checked':''}> Search every area, not just ${esc(cfg(s.zone).name)}</label>
+  <div class="results" id="shResults"></div>
+  <div class="addline">Can’t find it in the catalog?<button class="small" data-act="add-item" data-ctx="shelf">+ Add a new item to this shelf</button></div>`;
+  renderShelfResults();
+}
+function renderShelfResults(){
+  const box=$('#shResults');if(!box)return;const s=shelves[UI.sel];const q=($('#shSearch')?.value||'').toLowerCase().trim();
+  if(!q){box.innerHTML='<p class="sub" style="margin:6px 0">Results show here. Tap Add to put an item on this shelf.</p>';return}
+  const toks=q.split(/\s+/);
+  const res=CATALOG.filter(it=>rec(it.key).loc!==UI.sel&&(UI.shelfAll||clsOf(it)===s.zone)&&toks.every(t=>it.hay.includes(t))).slice(0,30);
+  box.innerHTML=res.length?res.map(it=>{const r=rec(it.key);return`<div class="res"><span class="t"><b>${esc(it.desc)}</b><small>${esc(it.brand)} · ${esc(it.pack)} · ${vshort(it.v)}${r.loc&&shelves[r.loc]?' · now on '+esc(shelves[r.loc].name):''}</small></span><button class="small primary" data-act="add-to-shelf" data-key="${it.key}">Add</button></div>`}).join(''):`<p class="sub">No matches${UI.shelfAll?'':' in '+esc(cfg(s.zone).name)+'. Tick “Search every area”'}. If it isn’t in the catalog, add it as a new item below.</p>`;
+}
+
+/* Inventory */
+function fillVendorFilter(){const el=$('#fVendor'),v=el.value;el.innerHTML='<option value="">All vendors</option>'+allVendors().map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');el.value=v}
+function fillFilters(){fillVendorFilter();$('#fClass').innerHTML='<option value="">All areas</option>'+CLASS_ORDER.map(c=>`<option value="${c}">${esc(cfg(c).name)}</option>`).join('');fillShelfFilter()}
+function fillShelfFilter(){const el=$('#fShelf'),v=el.value;el.innerHTML='<option value="">All shelves</option><option value="__none">Not on a shelf</option>'+shelfOptions('').replace('<option value="">No shelf</option>','');el.value=v}
+function renderInventory(){UI.order=null;renderInvList()}
+function renderInvList(){
+  const q=$('#fSearch').value.toLowerCase().trim(),v=$('#fVendor').value,c=$('#fClass').value,sh=$('#fShelf').value,show=$('#fShow').value,toks=q?q.split(/\s+/):[];
+  let list=CATALOG.filter(it=>{if(v&&it.v!==v)return false;if(c&&clsOf(it)!==c)return false;const loc=rec(it.key).loc;if(sh==='__none'&&loc&&shelves[loc])return false;if(sh&&sh!=='__none'&&loc!==sh)return false;if(toks.length&&!toks.every(t=>it.hay.includes(t)))return false;
+    if(show==='instock')return inStock(it);if(show==='out')return!inStock(it);if(show==='order')return orderQty(it)>0;if(show==='low')return['low','order'].includes(statusOf(it));if(show==='due')return isDue(it);if(show==='nopar')return parOf(it)==null;if(show==='menu')return menuPar(it)!=null;return true});
+  if(!UI.order){const s=sortItems(CATALOG);UI.order=s.map(it=>it.key);UI.stockAt={};s.forEach(it=>UI.stockAt[it.key]=inStock(it))}
+  const pos={};UI.order.forEach((k,i)=>pos[k]=i);list.sort((a,b)=>(pos[a.key]??1e9)-(pos[b.key]??1e9));
+  const split=list.findIndex(it=>!UI.stockAt[it.key]);
+  $('#invCount').textContent=list.length+' items';
+  const a=split<0?list:list.slice(0,split),b=split<0?[]:list.slice(split);
+  const cap=b.length>250&&!UI.showAll?250:b.length;
+  $('#invList').innerHTML=(list.length?'':'<p class="empty">No items match these filters.</p>')+(a.length?`<div class="grp">In stock · ${a.length}</div>`+a.map(it=>itemRow(it)).join(''):'')+(b.length?`<div class="grp">Not in stock · ${b.length}</div>`+b.slice(0,cap).map(it=>itemRow(it)).join('')+(cap<b.length?`<div style="padding:16px 0"><button data-act="show-all">Show all ${b.length} items</button></div>`:''):'');
+}
+
+/* Order list */
+function orderLines(){return CATALOG.filter(it=>orderQty(it)>0).sort((a,b)=>a.v.localeCompare(b.v)||a.desc.localeCompare(b.desc))}
+function renderOrder(){
+  const lines=orderLines(),byV={};lines.forEach(it=>(byV[it.v]=byV[it.v]||[]).push(it));
+  const withPar=CATALOG.filter(it=>parOf(it)!=null).length;
+  $('#order').innerHTML=`<div class="panel"><div class="panel-head"><h2>Suggested order</h2><span class="chip">${lines.length} lines</span><div class="right row"><button data-act="copy-order"${lines.length?'':' disabled'}>Copy for email</button><button class="primary" data-act="export-order"${lines.length?'':' disabled'}>Download CSV</button></div></div>
+  <p class="note">An item shows here when what’s on hand is <b>at or below its reorder point</b>. The order quantity brings it back up to par, rounded up to whole cases. The reorder point is automatic (a set % of par for each storage area) unless you type your own on the item. Par is the larger of the par typed on the item and what the <b>Menu</b> needs. ${withPar?`${withPar} items have a par level.`:'<b>No par levels are set yet.</b> Open an item in Inventory or on a shelf and enter its par.'}</p>
+  <div id="copyArea"></div>
+  ${Object.keys(byV).length?Object.entries(byV).sort((a,b)=>((nextOrder(a[0])||{i:9}).i)-((nextOrder(b[0])||{i:9}).i)).map(([v,its])=>{const tot=its.reduce((s,it)=>s+(it.price||0)*orderQty(it),0);return`<div class="row" style="margin:22px 0 4px"><h3 style="margin:0;font-size:15px">${esc(vname(v))}</h3>${orderChip(v)}<span class="sub">${lastOrderedText(v)}</span>${v!=='O'?`<button class="small right" data-act="mark-ordered" data-id="${v}">Mark ordered</button>`:''}</div><p class="sub" style="margin:0 0 10px">${scheduleText(v)?esc(scheduleText(v))+' · ':''}${vendorContact(v)||(v==='O'?'Items with no vendor set.':'No contact details yet. Add them under Rules & export.')}${(vendors[v]||{}).notes?' · '+esc(vendors[v].notes):''}</p><div class="scroll"><table><thead><tr><th>Item #</th><th>Description</th><th>Shelf</th><th class="num">On hand</th><th class="num">Par</th><th class="num">Reorder at</th><th class="num">Order</th><th class="num">Unit</th><th class="num">Est. total</th></tr></thead><tbody>${its.map(it=>`<tr><td class="mono">${esc(it.id)}</td><td><b>${esc(it.desc)}</b><small>${esc(it.brand)} · ${esc(it.pack)}</small></td><td>${esc(shelfName(rec(it.key).loc)||'—')}</td><td class="num">${qfmt(qtyOf(it)??0)}</td><td class="num">${qfmt(parOf(it))}</td><td class="num">${qfmt(ropOf(it))}</td><td class="num"><span class="chip red">${orderQty(it)}</span></td><td class="num">${money(it.price)}</td><td class="num">${it.price!=null?money(it.price*orderQty(it)):'—'}</td></tr>`).join('')}</tbody>${tot?`<tfoot><tr><td colspan="8">Estimated ${vshort(v)} total</td><td class="num">${money(tot)}</td></tr></tfoot>`:''}</table></div>`}).join(''):'<p class="empty">Nothing needs ordering right now.</p>'}
+  <p class="note" style="margin-top:18px">Performance prices come from the 08/20/2026 order guide and may have changed. The Ben E. Keith worksheet has no prices, so confirm those with your rep.</p></div>`;
+}
+
+/* Settings */
+function renderSettings(){
+  $('#settings').innerHTML=`<div class="panel"><div class="panel-head"><h2>Storage areas, rotation and counting schedule</h2></div>
+  <p class="note">Each item is classified into one of four storage areas based on its vendor category. You can change an item’s area on the item itself. The <b>reorder point</b> is set automatically at the % of par below unless an item has its own.</p>
+  <div class="classgrid">${CLASS_ORDER.map(c=>{const k=cfg(c);return`<div class="classcard"><div class="row"><h2>${esc(k.name)}</h2><span class="chip right">${CATALOG.filter(it=>clsOf(it)===c).length} items</span></div>
+    <div class="two"><label for="st-freq-${c}">Count every (days)<input id="st-freq-${c}" inputmode="numeric" data-act="set-freq" data-cls="${c}" value="${k.freq}"></label><label for="st-pct-${c}">Reorder at % of par<input id="st-pct-${c}" inputmode="numeric" data-act="set-pct" data-cls="${c}" value="${k.pct}"></label></div>
+    <label for="st-room-${c}">Room name<input id="st-room-${c}" data-act="set-room" data-cls="${c}" value="${esc(k.room)}"></label>
+    <label for="st-rot-${c}">Rotation rule<textarea id="st-rot-${c}" data-act="set-rot" data-cls="${c}">${esc(k.rot)}</textarea></label></div>`}).join('')}</div></div>
+  <div class="layout">
+  <div class="panel"><div class="panel-head"><h2>Added items</h2><span class="chip">${Object.keys(customs).length} added</span></div><p class="note">Add anything that isn’t on the Performance or Ben E. Keith lists, or that comes from another vendor. Added items work like any other item: shelves, counts, pars, the menu and the order list. You can also add items from the Inventory list, from any shelf on the map, and while building a menu item.</p>
+    <button class="primary" data-act="add-item">+ Add item</button>
+    ${Object.keys(customs).length?`<ul class="list" style="margin-top:14px">${Object.entries(customs).sort((a,b)=>(a[1].desc||'').localeCompare(b[1].desc||'')).map(([k,c])=>`<li><span class="t"><b>${esc(c.desc)}</b><small>${esc(vname(c.v)||'Other')}${c.pack?' · '+esc(c.pack):''}${shelfName(rec(k).loc)?' · '+esc(shelfName(rec(k).loc)):''}</small></span><button class="small" data-act="edit-item" data-key="${k}">Edit</button></li>`).join('')}</ul>`:''}
+  </div>
+  <div class="panel"><div class="panel-head"><h2>Export to a spreadsheet</h2></div>
+    <p class="note">Downloads open in Excel. The inventory sheet lists every item with its area, shelf, count, par, reorder point, order quantity, value and when it was last counted.</p>
+    <div class="row"><button class="primary" data-act="export-inv">Download inventory sheet</button><button data-act="export-instock">In-stock items only</button></div>
+    <h3 style="margin:24px 0 8px;font-size:15px">Where counts are saved</h3>
+    <p class="note">${mode==='m365'?'Counts are <b>shared live through Microsoft 365</b> (the AOAP Operations Data list in SharePoint). Everyone who opens this page’s web address and signs in with their AOAP Microsoft account sees the same numbers.':mode==='shared'?'Counts are <b>shared live</b>. Anyone you share this page’s link with can count on their phone or iPad, and everyone sees the same numbers.':'Counts are saved <b>in this browser only</b>. Open the shared claude.ai link to count from several devices at once.'}</p>
+    <h3 style="margin:18px 0 8px;font-size:15px">How a count works</h3>
+    <ol class="note" style="padding-left:18px;margin:0"><li>Open <b>Storage map</b>, pick an area, and tap the shelf you’re standing at.</li><li>Use + and − (or type a number) for each item. Each tap saves right away.</li><li>Add anything on the shelf that isn’t listed yet with the search box.</li><li>Tap <b>Mark shelf counted</b>, then <b>Next shelf →</b>.</li><li>Check <b>Order list</b> when you’re done.</li></ol>
+  </div></div>
+  ${vendorPanelHtml()}`;
+}
+
+/* ---------- Export ---------- */
+function csv(rows){return rows.map(r=>r.map(v=>{v=v==null?'':String(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
+async function offerFile(name,text){
+  try{if(window.claude&&window.claude.use){const dl=await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:text});toast('Saved '+name);return}}}catch(e){if(e&&e.code==='declined')return;if(e&&e.code&&e.code!=='unavailable'&&e.code!=='not_granted'){toast('Could not save the file.');return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+text],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+}
+const today=()=>new Date().toISOString().slice(0,10);
+function exportInv(onlyStock){
+  const rows=[['Vendor','Item #','Description','Brand','Pack/Size','Category','Storage area','Shelf','On hand (cases)','Par','Menu need','Reorder point','Order qty','Case price','Ext. value','Last counted']];
+  sortItems(CATALOG).filter(it=>!onlyStock||inStock(it)).forEach(it=>{const r=rec(it.key);rows.push([vname(it.v),it.id,it.desc,it.brand,it.pack,CATS[it.cat]||'',cfg(clsOf(it)).name,shelfName(r.loc),qtyOf(it)??'',parOf(it)??'',menuPar(it)??'',ropOf(it)??'',orderQty(it)||'',it.price??'',value(it)?value(it).toFixed(2):'',r.at?new Date(r.at).toLocaleString():''])});
+  offerFile(`AOAP_FB_Inventory_${today()}.csv`,csv(rows));
+}
+function exportOrder(){const rows=[['Vendor','Item #','Description','Brand','Pack/Size','Shelf','On hand','Par','Reorder point','Order qty','Case price','Est. total']];orderLines().forEach(it=>rows.push([vname(it.v),it.id,it.desc,it.brand,it.pack,shelfName(rec(it.key).loc),qtyOf(it)??0,parOf(it),ropOf(it),orderQty(it),it.price??'',it.price!=null?(it.price*orderQty(it)).toFixed(2):'']));offerFile(`AOAP_FB_Order_${today()}.csv`,csv(rows))}
+function orderText(){const by={};orderLines().forEach(it=>(by[it.v]=by[it.v]||[]).push(it));return Object.entries(by).map(([v,its])=>vname(v)+((vendors[v]||{}).account?' (Acct '+vendors[v].account+')':'')+'\n'+its.map(it=>`${orderQty(it)} cs  ${it.id?'#'+it.id+'  ':''}${it.desc}${it.pack?' ('+it.pack+')':''}`).join('\n')).join('\n\n')}
+
+/* ---------- Toast ---------- */
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+
+/* ---------- Events ---------- */
+document.addEventListener('click',e=>{
+  if(e.target.id==='modal'){closeModal();return}
+  if(e.target.closest('#syncChip')){if(mode==='m365'&&(cloud.state==='signedout'||cloud.state==='error'))cloudSignIn();return}
+  const vb=e.target.closest('[data-act$="-vendor"],[data-act="del-vendor-yes"]');
+  if(vb){const a=vb.dataset.act,id=vb.dataset.id;
+    if(a==='add-vendor')openVendor(null);
+    else if(a==='edit-vendor')openVendor(id);
+    else if(a==='del-vendor'){UI.confirmVendor=id;renderSettings()}
+    else if(a==='cancel-vendor'){UI.confirmVendor=null;renderSettings()}
+    else if(a==='del-vendor-yes'){const n=vname(id);delete vendors[id];persist('vendors/'+id,()=>vendors[id]||null);UI.confirmVendor=null;rebuild();fillVendorFilter();renderSettings();toast('Deleted '+n)}
+    return}
+  const ab=e.target.closest('[data-act="add-item"],[data-act="edit-item"],[data-act="modal-close"]');
+  const rb=e.target.closest('[data-act="reset-item"]');
+  if(rb){const k=rb.dataset.key;delete edits[k];persist('edits/'+k,()=>edits[k]||null);rebuild();closeModal();renderTab();toast('Reset to the vendor sheet');return}
+  if(ab){const a=ab.dataset.act;if(a==='modal-close')closeModal();else if(a==='edit-item')openAddItem({editKey:ab.dataset.key});else{const ctx={};if(ab.dataset.ctx==='shelf'){ctx.loc=UI.sel;ctx.desc=$('#shSearch')?.value||''}if(ab.dataset.ctx==='dish'){ctx.dish=UI.dish;ctx.desc=$('#ingSearch')?.value||''}if(ab.dataset.ctx!=='dish'&&ab.dataset.ctx!=='shelf'&&UI.tab==='inventory')ctx.desc=$('#fSearch').value;openAddItem(ctx)}return}
+  const tb=e.target.closest('[data-tab]');if(tb&&!tb.closest('.room')){if(tb.dataset.show){setTab(tb.dataset.tab);$('#fShow').value=tb.dataset.show;renderInventory()}else setTab(tb.dataset.tab);return}
+  const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,key=el.dataset.key;
+  if(a==='inc'||a==='dec'){const q=qtyOf(BYKEY[key])??0;setQty(key,a==='inc'?q+1:Math.max(0,q-1));return}
+  if(a==='row'){UI.openRow=UI.openRow===key?null:key;UI.confirmDel=null;if(UI.tab==='map')renderPanel();else renderInvList();return}
+  if(a==='zone'){UI.zone=el.dataset.zone;UI.sel=null;UI.confirmDel=null;renderMap();return}
+  if(a==='shelf'){if(drag&&drag.moved)return;UI.sel=el.dataset.id;UI.openRow=null;UI.confirmDel=null;renderRoom();renderPanel();if(innerWidth<1100&&!UI.editLayout)$('#shelfPanel').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(a==='goto-shelf'){const s=shelves[el.dataset.id];if(!s)return;UI.zone=s.zone;UI.sel=el.dataset.id;UI.editLayout=false;setTab('map');return}
+  if(a==='edit-layout'){UI.editLayout=!UI.editLayout;UI.confirmDel=null;renderMap();return}
+  if(a==='add-shelf'){const id='s-'+Date.now().toString(36);const n=Object.values(shelves).filter(s=>s.zone===UI.zone).length+1;shelves[id]={zone:UI.zone,name:'New shelf '+n,x:Math.min(11,COLS-6),y:6,w:6,h:2};saveShelf(id);UI.sel=id;UI.editLayout=true;renderMap();return}
+  if(a==='starter'){STARTER.forEach((s,i)=>{const id='s-'+s[0]+'-'+(i+1);shelves[id]={zone:s[0],name:s[1],x:s[2],y:s[3],w:s[4],h:s[5]};saveShelf(id)});renderMap();fillShelfFilter();return}
+  if(a==='del-shelf'||a==='del-item'){UI.confirmDel=a==='del-shelf'?UI.sel:key;UI.tab==='map'?renderPanel():renderInvList();return}
+  if(a==='cancel'){UI.confirmDel=null;UI.confirmDish=false;if(UI.tab==='menu'){$('#dishPanel').innerHTML=dishPanelHtml();return}UI.tab==='map'?renderPanel():renderInvList();return}
+  if(a==='dish-new'){const id='d-'+Date.now().toString(36);menu[id]={name:'New menu item',perWeek:0,active:true,lines:[]};saveDish(id);UI.dish=id;UI.confirmDish=false;renderMenu();const n=$('#dName');if(n){n.focus();n.select()}return}
+  if(a==='dish'){UI.dish=el.dataset.id;UI.confirmDish=false;renderMenu();if(innerWidth<1100)$('#dishPanel').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(a==='dish-del'){UI.confirmDish=true;$('#dishPanel').innerHTML=dishPanelHtml();return}
+  if(a==='dish-del-yes'){const id=UI.dish;delete menu[id];saveDish(id);UI.dish=null;UI.confirmDish=false;renderMenu();toast('Menu item deleted');return}
+  if(a==='ing-add'){const d=menu[UI.dish];if(!d)return;d.lines=(d.lines||[]).concat([{key,amt:1,unit:'each'}]);saveDish(UI.dish);$('#ingList').innerHTML=d.lines.map(ingRow).join('');refreshMenuParts();renderIngResults();toast('Added. Set how much goes on one plate.');return}
+  if(a==='ing-rm'){const d=menu[UI.dish];if(!d)return;d.lines.splice(+el.dataset.i,1);saveDish(UI.dish);$('#dishPanel').innerHTML=dishPanelHtml();refreshMenuParts();return}
+  if(a==='plan-preset'){settings.plan={...planCfg(),days:+el.dataset.days};saveSettings();mnVer++;renderMenu();return}
+  if(a==='del-shelf-yes'){const id=UI.sel;delete shelves[id];saveShelf(id);CATALOG.filter(it=>rec(it.key).loc===id).forEach(it=>setRec(it.key,{loc:''}));UI.sel=null;UI.confirmDel=null;renderMap();fillShelfFilter();toast('Shelf deleted');return}
+  if(a==='del-item-yes'){delete customs[key];persist('items/'+key,()=>customs[key]||null);delete counts[key];persist('counts/'+key,()=>counts[key]||null);rebuild();UI.confirmDel=null;UI.openRow=null;UI.tab==='map'?renderPanel():renderInvList();toast('Item deleted');return}
+  if(a==='add-to-shelf'){setRec(key,{loc:UI.sel});renderPanel();renderRoom();toast('Added to '+shelves[UI.sel].name);const s=$('#shSearch');if(s){s.focus()}return}
+  if(a==='rm-from-shelf'){const it=BYKEY[key],from=shelfName(rec(key).loc);setRec(key,{loc:''});if(UI.openRow===key)UI.openRow=null;renderPanel();renderRoom();toast(`Removed ${it?it.desc:'item'} from ${from||'shelf'}. Its count is kept.`);return}
+  if(a==='confirm-shelf'){const now=new Date().toISOString();CATALOG.filter(it=>rec(it.key).loc===UI.sel).forEach(it=>{const r=rec(it.key);setRec(it.key,{qty:typeof r.qty==='number'?r.qty:0,at:now})});renderPanel();renderRoom();toast('Shelf marked counted');return}
+  if(a==='next-shelf'){const ids=Object.entries(shelves).filter(([,s])=>s.zone===UI.zone).sort((a,b)=>a[1].y-b[1].y||a[1].x-b[1].x).map(([id])=>id);if(!ids.length)return;UI.sel=ids[(ids.indexOf(UI.sel)+1)%ids.length];UI.openRow=null;renderRoom();renderPanel();$('#shelfPanel').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(a==='mark-ordered'){const id=el.dataset.id;vendors[id]={...(vendors[id]||{}),lastOrdered:new Date().toISOString()};persist('vendors/'+id,()=>vendors[id]||null);renderOrder();toast('Marked '+vname(id)+' as ordered today');return}
+  if(a==='resort'){UI.order=null;renderInvList();return}
+  if(a==='show-all'){UI.showAll=true;renderInvList();return}
+  if(a==='export-inv'){exportInv(false);return}
+  if(a==='export-instock'){exportInv(true);return}
+  if(a==='export-order'){exportOrder();return}
+  if(a==='copy-order'){const txt=orderText();const show=()=>{$('#copyArea').innerHTML=`<textarea class="copybox" readonly>${esc(txt)}</textarea>`;const t=$('#copyArea textarea');t.focus();t.select();toast('Select all and copy')};try{navigator.clipboard.writeText(txt).then(()=>toast('Order copied. Paste it into an email.'),show)}catch(err){show()}return}
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('shelf')){e.preventDefault();e.target.click()}if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.act==='qty')e.target.blur()});
+document.addEventListener('input',e=>{const a=e.target.dataset&&e.target.dataset.act;if(a==='filter'){UI.order=null;UI.showAll=false;renderInvList()}if(a==='shelfsearch')renderShelfResults();if(a==='ingsearch')renderIngResults()});
+document.addEventListener('change',e=>{
+  const el=e.target,a=el.dataset&&el.dataset.act,key=el.dataset&&el.dataset.key;if(!a)return;
+  const num=v=>{v=String(v).trim();if(v==='')return null;const n=+v;return isNaN(n)||n<0?undefined:n};
+  if(a==='qty'){const n=num(el.value);if(n===undefined){refreshItem(key);return}if(n==null){setRec(key,{qty:null});refreshItem(key);return}setQty(key,n)}
+  if(a==='par'){const n=num(el.value);if(n===undefined)return toast('Enter a number for par.');setRec(key,{par:n});refreshItem(key);const r=$(`#ed-rop-${CSS.escape(key)}`);if(r)r.placeholder=n?'Auto: '+qfmt(ropOf(BYKEY[key])):'Set a par first'}
+  if(a==='rop'){const n=num(el.value);if(n===undefined)return toast('Enter a number for the reorder point.');setRec(key,{rop:n});refreshItem(key)}
+  if(a==='loc'){setRec(key,{loc:el.value});if(UI.tab==='map'){renderPanel();renderRoom()}else refreshItem(key);toast(el.value?'Moved to '+shelfName(el.value):'Removed from shelf')}
+  if(a==='cls'){setRec(key,{cls:el.value});refreshItem(key)}
+  if(a==='it-price'||a==='it-pack'){
+    let v=el.value.trim();if(a==='it-price'){v=v.replace(/[$,]/g,'');if(v!==''&&(isNaN(+v)||+v<0))return toast('Enter a price like 42.50.');v=v===''?null:Math.round(+v*100)/100}
+    setItemField(key,a==='it-price'?'price':'pack',v);
+    if(UI.tab==='map'){renderPanel();renderRoom()}else renderInvList();
+    toast(a==='it-price'?'Price saved':'Pack size saved');
+  }
+  if(a==='sh-name'){const v=el.value.trim();if(!v)return;shelves[UI.sel].name=v;saveShelf(UI.sel);renderRoom();fillShelfFilter()}
+  if(a==='sh-zone'){shelves[UI.sel].zone=el.value;saveShelf(UI.sel);UI.zone=el.value;renderMap()}
+  if(a==='shelfall'){UI.shelfAll=el.checked;renderShelfResults()}
+  if(a==='nf-v'){const w=$('#nf-newv-wrap');w.hidden=el.value!=='__new';if(!w.hidden)$('#nf-newv').focus();return}
+  const d=menu[UI.dish];
+  if(a==='dish-name'&&d){d.name=el.value.trim()||'Untitled';saveDish(UI.dish);refreshMenuParts()}
+  if(a==='dish-week'&&d){const n=num(el.value);if(n===undefined)return toast('Enter a number of plates.');d.perWeek=n||0;saveDish(UI.dish);refreshMenuParts()}
+  if(a==='dish-active'&&d){d.active=el.checked;saveDish(UI.dish);refreshMenuParts();$('#dishPanel .panel-head .chip').outerHTML=d.active?'<span class="chip green">Active</span>':'<span class="chip">Paused</span>'}
+  if((a==='ing-amt'||a==='ing-unit'||a==='ing-dpc')&&d){const i=+el.dataset.i,l=d.lines[i];if(!l)return;if(a==='ing-unit')l.unit=el.value;else{const n=num(el.value);if(n===undefined)return toast('Enter a number.');if(a==='ing-amt')l.amt=n;else l.dpc=n}saveDish(UI.dish);refreshIng(i);refreshMenuParts()}
+  if(a==='plan-days'||a==='plan-buf'){const v=parseInt(el.value,10);const pc=planCfg();if(a==='plan-days')pc.days=clamp(isNaN(v)?7:v,1,120);else pc.buffer=clamp(isNaN(v)?15:v,0,200);settings.plan=pc;saveSettings();mnVer++;renderMenu()}
+  if(a&&a.startsWith('set-')){const c=el.dataset.cls,f=a.slice(4);settings.classes=settings.classes||{};settings.classes[c]=settings.classes[c]||{};let v=el.value;if(f==='freq'||f==='pct'){v=Math.max(f==='freq'?1:1,Math.min(f==='pct'?100:365,parseInt(v,10)||CLASS_DEFAULTS[c][f]));el.value=v}settings.classes[c][f]=v;saveSettings();toast('Saved')}
+});
+/* Add / edit item window */
+const ZONE_CAT={perish:'pr',nonperish:'cn',dry:'dg',bar:'bv',nonfood:'ds'};
+function openAddItem(ctx={}){
+  UI.modal=ctx;const c=ctx.editKey?(customs[ctx.editKey]||BYKEY[ctx.editKey]):null;
+  const base=ctx.editKey&&!customs[ctx.editKey]?BASEBY[ctx.editKey]:null;
+  const cat=c?c.cat:(ctx.loc&&shelves[ctx.loc]?ZONE_CAT[shelves[ctx.loc].zone]:'dg');
+  const v=c?c.v:'O';const val=x=>esc(x??'');
+  const desc=c?c.desc:(ctx.desc||'').replace(/\b\w/g,m=>m.toUpperCase());
+  $('#modal').innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="panel-head"><h2 id="mTitle">${c?'Edit item':'Add an inventory item'}</h2><button class="ghost right" data-act="modal-close" aria-label="Close">✕</button></div>
+  <form id="addForm" style="display:grid;gap:12px" novalidate>
+    <label for="nf-desc">Description<input id="nf-desc" value="${val(desc)}" placeholder="e.g. Lemonade Mix Pink"></label>
+    <div class="two"><label for="nf-v">Vendor<select id="nf-v" data-act="nf-v">${allVendors().map(([k,n])=>`<option value="${k}"${k===v?' selected':''}>${esc(n)}</option>`).join('')}<option value="__new">+ Add a new vendor…</option></select></label><label for="nf-id">Item #<input id="nf-id" value="${val(c&&c.id)}" placeholder="Optional"></label></div>
+    <label for="nf-newv" id="nf-newv-wrap" hidden>New vendor name<input id="nf-newv" placeholder="e.g. Sysco Oklahoma"></label>
+    <div class="two"><label for="nf-brand">Brand<input id="nf-brand" value="${val(c&&c.brand)}" placeholder="Optional"></label><label for="nf-pack">Pack / size<input id="nf-pack" value="${val(c&&c.pack)}" placeholder="e.g. 6/1 Gal"></label></div>
+    <div class="two"><label for="nf-price">Case price<input id="nf-price" inputmode="decimal" value="${val(c&&c.price)}" placeholder="Optional"></label><label for="nf-cat">Category<select id="nf-cat">${Object.entries(CATS).map(([k,n])=>`<option value="${k}"${k===cat?' selected':''}>${esc(n)} → ${esc(cfg(CAT_CLASS[k]).name)}</option>`).join('')}</select></label></div>
+    ${c?'':`<div class="two"><label for="nf-loc">Shelf<select id="nf-loc">${shelfOptions(ctx.loc||'')}</select></label><label for="nf-qty">Count now (cases)<input id="nf-qty" inputmode="decimal" placeholder="Optional"></label></div>
+    <label for="nf-par">Par level (cases)<input id="nf-par" inputmode="decimal" placeholder="Optional"></label>`}
+    ${ctx.dish&&menu[ctx.dish]?`<p class="note" style="margin:0">It will also be added as an ingredient to <b>${esc(menu[ctx.dish].name)}</b>.</p>`:''}
+    <p class="sub" style="margin:0">Pack size is written like the vendor sheets: units per case / size, such as <b>6/5 Lb</b> or <b>24/12 Oz</b>. The menu uses it to work out plates per case.</p>
+    ${base?`<div class="rule" style="margin:0"><b>From the ${esc(vname(base.v))} sheet:</b> ${esc(base.desc)} · ${esc(base.pack)}${base.price!=null?' · '+money(base.price):''}${base.id?' · #'+esc(base.id):''}<br>Your changes apply for everyone using this page. Counts, shelf, par and menu use stay as they are.</div>`:''}
+    <div class="row"><button class="primary" type="submit">${c?'Save changes':'Add item'}</button><button type="button" data-act="modal-close">Cancel</button>${base&&edits[ctx.editKey]?`<button type="button" class="right danger" data-act="reset-item" data-key="${ctx.editKey}">Reset to vendor sheet</button>`:''}</div>
+  </form></div>`;
+  $('#modal').hidden=false;setTimeout(()=>{const d=$('#nf-desc');if(d){d.focus();d.select()}},0);
+}
+/* Change one detail of an item: added items are updated in place; vendor-sheet items keep only the fields that differ from the sheet */
+function setItemField(key,f,v){
+  if(customs[key]){customs[key][f]=v;persist('items/'+key,()=>customs[key]||null)}
+  else if(BASEBY[key]){
+    const d={...(edits[key]||{})},ov=BASEBY[key][f];
+    if((v??'')===(ov??''))delete d[f];else d[f]=v;
+    if(Object.keys(d).length)edits[key]=d;else delete edits[key];
+    persist('edits/'+key,()=>edits[key]||null);
+  }
+  rebuild();
+}
+function closeModal(){$('#modal').hidden=true;$('#modal').innerHTML='';UI.modal=null;if(pendingRemote)setTimeout(remoteRefresh,0)}
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='addForm')return;e.preventDefault();
+  const g=id=>{const el=$('#'+id);return el?el.value.trim():''};const desc=g('nf-desc');
+  if(!desc){toast('Enter a description first.');$('#nf-desc').focus();return}
+  let vid=g('nf-v');
+  if(vid==='__new'){const nm=g('nf-newv');if(!nm){toast('Enter the new vendor’s name.');$('#nf-newv').focus();return}vid='V-'+Date.now().toString(36);vendors[vid]={name:nm};persist('vendors/'+vid,()=>vendors[vid]||null);fillVendorFilter()}
+  const ctx=UI.modal||{},key=ctx.editKey||'C-'+Date.now().toString(36),pr=g('nf-price');
+  const fields={v:vid,id:g('nf-id'),brand:g('nf-brand'),desc,pack:g('nf-pack'),price:pr&&!isNaN(+pr)?+pr:null,cat:g('nf-cat')};
+  if(ctx.editKey&&!customs[key]&&BASEBY[key]){
+    const b=BASEBY[key],diff={};EDIT_FIELDS.forEach(f=>{const nv=fields[f],ov=b[f];if((nv??'')!==(ov??''))diff[f]=nv});
+    if(Object.keys(diff).length)edits[key]=diff;else delete edits[key];
+    persist('edits/'+key,()=>edits[key]||null);
+  }else{customs[key]=fields;persist('items/'+key,()=>customs[key]||null)}
+  rebuild();
+  if(!ctx.editKey){const patch={},loc=g('nf-loc'),q=parseFloat(g('nf-qty')),p=parseFloat(g('nf-par'));if(loc)patch.loc=loc;if(!isNaN(q)&&q>=0){patch.qty=q;patch.prev=null;patch.at=new Date().toISOString()}if(!isNaN(p)&&p>0)patch.par=p;if(Object.keys(patch).length)setRec(key,patch)}
+  if(ctx.dish&&menu[ctx.dish]){menu[ctx.dish].lines=(menu[ctx.dish].lines||[]).concat([{key,amt:1,unit:'each'}]);saveDish(ctx.dish)}
+  const where=ctx.dish?' to the menu item':g('nf-loc')?' to '+shelfName(g('nf-loc')):'';
+  closeModal();renderTab();fillShelfFilter();
+  toast(ctx.editKey?'Saved changes':`Added ${desc}${where}`);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
+
+/* Vendors */
+function vendorPanelHtml(){
+  const list=allVendors().filter(([k])=>k!=='O');
+  return`<div class="panel"><div class="panel-head"><h2>Vendors</h2><span class="chip">${list.length}</span><button class="small primary right" data-act="add-vendor">+ Add vendor</button></div>
+  <p class="note">Add every vendor you buy from. Rep, phone, email, account number and order days show on the order list, so whoever places the order has them at hand.</p>
+  <ul class="list">${list.map(([k,n])=>{const cnt=CATALOG.filter(i=>i.v===k).length,info=vendorContact(k),notes=(vendors[k]||{}).notes;return`<li><span class="t"><b>${esc(n)}</b><small>${cnt} item${cnt===1?'':'s'} · ${info||'No contact details yet'}<br>${scheduleText(k)?esc(scheduleText(k))+' · '+nextText(k):'No order days set'}${lastOrderedText(k)?' · '+lastOrderedText(k):''}${notes?'<br>'+esc(notes):''}</small></span><span class="row">${UI.confirmVendor===k?`<span class="confirm">Delete? ${cnt?cnt+' items will show as Other.':''} <button class="small danger" data-act="del-vendor-yes" data-id="${k}">Delete</button><button class="small" data-act="cancel-vendor">Cancel</button></span>`:`<button class="small" data-act="edit-vendor" data-id="${k}">Edit</button>${k==='P'||k==='K'?'':`<button class="small danger" data-act="del-vendor" data-id="${k}">Delete</button>`}`}</span></li>`}).join('')}</ul></div>`;
+}
+function openVendor(id){
+  const builtin=id==='P'||id==='K',x=id?(vendors[id]||{}):{};UI.modal={vendor:id||null};
+  $('#modal').innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="panel-head"><h2 id="mTitle">${id?'Edit vendor':'Add a vendor'}</h2><button class="ghost right" data-act="modal-close" aria-label="Close">✕</button></div>
+  <form id="vendorForm" style="display:grid;gap:12px" novalidate>
+    <label for="vf-name">Vendor name<input id="vf-name" value="${esc(builtin?VENDORS[id]:x.name||'')}"${builtin?' readonly':''} placeholder="e.g. Sysco Oklahoma"></label>
+    <div class="two"><label for="vf-contact">Sales rep<input id="vf-contact" value="${esc(x.contact||'')}" placeholder="Optional"></label><label for="vf-account">Account #<input id="vf-account" value="${esc(x.account||'')}" placeholder="Optional"></label></div>
+    <div class="two"><label for="vf-phone">Phone<input id="vf-phone" inputmode="tel" value="${esc(x.phone||'')}" placeholder="Optional"></label><label for="vf-email">Email<input id="vf-email" inputmode="email" value="${esc(x.email||'')}" placeholder="Optional"></label></div>
+    <fieldset class="days"><legend>Days you order from them</legend><div class="seg">${DOW.map((d,i)=>`<label class="daypill" for="vf-d${i}"><input type="checkbox" id="vf-d${i}" value="${i}"${vDays(id).includes(i)?' checked':''}>${d}</label>`).join('')}</div></fieldset>
+    <label for="vf-cutoff">Order cutoff time<input type="time" id="vf-cutoff" value="${esc(x.cutoff||'')}" style="max-width:200px"></label>
+    <label for="vf-notes">Delivery and notes<input id="vf-notes" value="${esc(x.notes||'')}" placeholder="e.g. Delivers 2 days after order, $500 minimum"></label>
+    <div class="row"><button class="primary" type="submit">${id?'Save vendor':'Add vendor'}</button><button type="button" data-act="modal-close">Cancel</button></div>
+  </form></div>`;
+  $('#modal').hidden=false;setTimeout(()=>{const f=$(builtin?'#vf-contact':'#vf-name');if(f){f.focus();f.select()}},0);
+}
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='vendorForm')return;e.preventDefault();
+  const g=id=>{const el=$('#'+id);return el?el.value.trim():''};const ctx=UI.modal||{},id=ctx.vendor,builtin=id==='P'||id==='K',name=g('vf-name');
+  if(!builtin&&!name){toast('Enter the vendor’s name.');$('#vf-name').focus();return}
+  const vid=id||'V-'+Date.now().toString(36);
+  const days=DOW.map((_,i)=>i).filter(i=>$('#vf-d'+i).checked);
+  vendors[vid]={...(vendors[vid]||{}),...(builtin?{}:{name}),contact:g('vf-contact'),phone:g('vf-phone'),email:g('vf-email'),account:g('vf-account'),notes:g('vf-notes'),days,cutoff:g('vf-cutoff')};
+  persist('vendors/'+vid,()=>vendors[vid]||null);rebuild();closeModal();fillVendorFilter();renderTab();
+  toast(id?'Vendor saved':'Added '+name);
+});
+
+/* Drag + resize shelves */
+let drag=null;
+const roomEl=$('#room');
+roomEl.addEventListener('pointerdown',e=>{if(!UI.editLayout)return;const el=e.target.closest('.shelf');if(!el)return;const id=el.dataset.id,s=shelves[id];if(!s)return;const r=roomEl.getBoundingClientRect();drag={id,el,mode:e.target.closest('.grip')?'size':'move',sx:e.clientX,sy:e.clientY,cw:r.width/COLS,ch:r.height/ROWS,o:{...s},n:{...s},moved:false};el.setPointerCapture(e.pointerId);e.preventDefault()});
+roomEl.addEventListener('pointermove',e=>{if(!drag)return;const dx=Math.round((e.clientX-drag.sx)/drag.cw),dy=Math.round((e.clientY-drag.sy)/drag.ch),o=drag.o,n={...o};
+  if(drag.mode==='move'){n.x=clamp(o.x+dx,0,COLS-o.w);n.y=clamp(o.y+dy,0,ROWS-o.h)}else{n.w=clamp(o.w+dx,1,COLS-o.x);n.h=clamp(o.h+dy,1,ROWS-o.y)}
+  if(n.x!==drag.n.x||n.y!==drag.n.y||n.w!==drag.n.w||n.h!==drag.n.h){drag.moved=true;drag.n=n;place(drag.el,n)}});
+const endDrag=()=>{if(!drag)return;const d=drag;if(d.moved){shelves[d.id]={...shelves[d.id],x:d.n.x,y:d.n.y,w:d.n.w,h:d.n.h};saveShelf(d.id)}UI.sel=d.id;UI.confirmDel=null;setTimeout(()=>{drag=null},0);renderRoom();renderPanel()};
+roomEl.addEventListener('pointerup',endDrag);roomEl.addEventListener('pointercancel',endDrag);
+
+/* ---------- Boot ---------- */
+parseBase();rebuild();fillFilters();renderTab();connect();
+</script>
+</body></html>
